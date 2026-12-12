@@ -1,0 +1,393 @@
+﻿<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Merry Christmas Yến 🎄</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700;800&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#03040c;overflow:hidden;font-family:"Be Vietnam Pro","Segoe UI",Arial,sans-serif;color:#ffe9a8}
+#title{position:fixed;top:4%;width:100%;text-align:center;pointer-events:none;font-size:clamp(26px,5vw,58px);letter-spacing:4px;text-shadow:0 0 20px #ffb300,0 0 40px #ff8f00}
+#mus{position:fixed;top:16px;right:16px;z-index:6;width:46px;height:46px;border-radius:50%;border:1px solid #ffd54f;background:#0008;color:#fff;font-size:22px;cursor:pointer}#mus.off{opacity:.5}
+#start{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;text-align:center;background:radial-gradient(#1a1030,#03040c);font-size:clamp(22px,4vw,38px);color:#ffe9a8;text-shadow:0 0 20px #ff9800;cursor:pointer;animation:pulse 1.6s infinite}#start small{display:block;font-size:15px;opacity:.7;margin-top:10px}@keyframes pulse{50%{opacity:.6}}
+#hint{position:fixed;bottom:3%;width:100%;text-align:center;opacity:.7;font-size:14px;pointer-events:none}
+#card{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);z-index:5}
+#card.show{display:flex}
+#box{max-height:85vh;overflow:auto;max-width:480px;margin:20px;padding:34px;text-align:center;border:2px solid #ffd54f;border-radius:18px;background:linear-gradient(160deg,#6a0d1a,#1a0509);box-shadow:0 0 50px #ffb300aa;animation:pop .6s}
+#box h2{margin:0 0 14px;font-size:34px;color:#ffd54f;text-shadow:0 0 15px #ff9800}
+#box p{line-height:1.7;font-size:16px;color:#fff3d6}
+#box button{margin-top:18px;padding:10px 26px;border:0;border-radius:30px;background:#ffd54f;font-size:16px;cursor:pointer}
+@keyframes pop{from{transform:scale(.2) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<audio id="bgm" src="music.mp3" loop preload="auto"></audio><button id="mus" title="Bật/tắt nhạc">🎵</button>
+<div id="start"><div>🎄<br>Chạm để mở quà cho Yến 🎁<small>(bật nhạc Noel)</small></div></div>
+<div id="title">✨ Merry Christmas, Yến ✨</div>
+<div id="hint">Kéo chuột để xoay • Chạm vào cây thông hoặc hộp quà để mở lời chúc 🎁</div>
+<div id="card"><div id="box">
+<h2>🎄 Giáng sinh vui vẻ, Yến! 🎄</h2>
+<p>Chúc em một mùa Noel thật ấm áp, lấp lánh và ngập tràn hạnh phúc nhé 🎄<br>Anh giờ chưa thể lên gặp em được, mong em đừng buồn nha, đừng có tiêu cực nữa nha. Có chuyện gì buồn cứ kể anh nghen, anh lúc nào cũng có mặt hết á.<br>Yêu em lắm, xin lỗi đã trách em, lần sau anh không làm vậy nữa đâu. Anh sai chỗ nào em nhắc anh nha, lâu lâu anh bị tẻn tẻn chậm hiểu ấy.<br>Yêuuuu emmmm nhiềuuuu lắm á ❤️<br>Chỉ cần em rep tin nhắn anh là ngày đó anh thấy vuiiiii rồiiii<br><br>Yêu em nhiều! ✨❄️</p>
+<button id="close">Đóng 💌</button></div></div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import * as SU from 'three/addons/utils/SkeletonUtils.js';
+const LOW=/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)||Math.min(innerWidth,innerHeight)<600;const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1433);scene.fog=new THREE.FogExp2(0x0b1433,0.012);
+const cam=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,200);cam.position.set(0,7,22);
+const r=new THREE.WebGLRenderer({antialias:!LOW,powerPreference:"high-performance"});r.setSize(innerWidth,innerHeight);r.setPixelRatio((LOW?1.25:Math.min(devicePixelRatio,2)));
+document.body.appendChild(r.domElement);
+r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.15;r.shadowMap.enabled=!LOW;r.shadowMap.type=THREE.PCFSoftShadowMap;
+const composer=new EffectComposer(r);composer.addPass(new RenderPass(scene,cam));
+const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.75,.55,.88);if(!LOW)composer.addPass(bloom);composer.addPass(new OutputPass());
+const ctl=new OrbitControls(cam,r.domElement);ctl.target.set(0,6.5,0);ctl.enableDamping=true;ctl.autoRotate=true;ctl.autoRotateSpeed=1.2;ctl.maxPolarAngle=Math.PI*.49;ctl.maxDistance=45;ctl.minDistance=8;
+scene.add(new THREE.HemisphereLight(0x6f8fd0,0x1a2338,.7));
+const moonL=new THREE.DirectionalLight(0xaec4ff,1.6);moonL.position.set(-25,38,18);moonL.castShadow=!LOW;
+moonL.shadow.mapSize.set(2048,2048);Object.assign(moonL.shadow.camera,{left:-32,right:32,top:32,bottom:-32,near:1,far:120});moonL.shadow.bias=-.0005;moonL.shadow.normalBias=.05;scene.add(moonL);
+const pl=new THREE.PointLight(0xffc062,60,40);pl.position.set(0,7,4);scene.add(pl);
+
+function tex(draw){const c=document.createElement('canvas');c.width=c.height=64;draw(c.getContext('2d'));return new THREE.CanvasTexture(c)}
+const dot=tex(g=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'#fff');gr.addColorStop(.35,'rgba(255,255,255,.8)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)});
+const starT=tex(g=>{g.fillStyle='#fff';g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?12:30;g.lineTo(32+Math.cos(a)*rr,32+Math.sin(a)*rr)}g.fill()});
+
+// Tree particles
+const N=LOW?1800:3500,pos=new Float32Array(N*3),col=new Float32Array(N*3),home=new Float32Array(N*3),vel=new Float32Array(N*3);
+const pal=[0xffc400,0xffd54f,0xff2d2d,0x2e9e4f,0xffffff,0xffa000].map(c=>new THREE.Color(c));
+const H=12;
+for(let i=0;i<N;i++){
+ const t=Math.pow(Math.random(),.8),y=t*H,rad=(1-t)*4.2*Math.sqrt(Math.random()),a=Math.random()*Math.PI*2+t*14;
+ home[i*3]=Math.cos(a)*rad;home[i*3+1]=y+.8;home[i*3+2]=Math.sin(a)*rad;
+ const c=pal[Math.random()<.55?(Math.random()<.5?0:1):Math.floor(Math.random()*pal.length)];
+ col.set([c.r,c.g,c.b],i*3);
+}
+pos.set(home);
+const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+const treeMat=new THREE.PointsMaterial({size:.16,map:dot,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+const tree=new THREE.Points(geo,treeMat);scene.add(tree);
+
+// ===== Real 3D tree =====
+const treeG=new THREE.Group();scene.add(treeG);
+const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.55,.7,1.6,12),new THREE.MeshStandardMaterial({color:0x5d3a1a}));trunk.position.y=.8;treeG.add(trunk);
+const tiers=[];
+const NT=9;
+for(let i=0;i<NT;i++){const R=4.5*(1-i/(NT+1))+.5,h=2.7,b=1.1+i*1.05;
+ const gm=new THREE.ConeGeometry(R,h,40,5);const ps=gm.attributes.position;
+ for(let k=0;k<ps.count;k++){const x=ps.getX(k),y=ps.getY(k),z=ps.getZ(k),a=Math.atan2(z,x),rr=Math.hypot(x,z),low=(h/2-y)/h;
+  if(rr>.01){const f=1+.1*Math.sin(a*11+i)*low;ps.setX(k,x*f);ps.setZ(k,z*f);ps.setY(k,y-.35*low*low*(rr/R)+.05*Math.sin(a*17)*low)}}
+ gm.computeVertexNormals();
+ {const n=ps.count,col=new Float32Array(n*3),base=new THREE.Color().setHSL(.36,.62,.17+i*.012),wh=new THREE.Color(0xf4f8ff);
+  for(let k=0;k<n;k++){const x=ps.getX(k),y=ps.getY(k),z=ps.getZ(k),a=Math.atan2(z,x),low=(h/2-y)/h,ns=.5+.5*Math.sin(a*5+i*2.3)*Math.sin(a*3-i);
+   const f=Math.min(1,Math.max(0,ns*.9*(.35+low)-.15)*1.6),cc=base.clone().lerp(wh,f);col.set([cc.r,cc.g,cc.b],k*3)}
+  gm.setAttribute('color',new THREE.BufferAttribute(col,3))}
+ const m=new THREE.Mesh(gm,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,flatShading:true}));
+ m.position.y=b+h/2;treeG.add(m);tiers.push({R:R*.98,h,b})}
+// golden garland spiral
+for(let k=0;k<420;k++){const t=k/420,y=1.5+t*9.3,rr=4.3*(1-t)+.35,a=t*34;
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:0xffd54f,blending:THREE.AdditiveBlending,depthWrite:false}));
+ s.scale.setScalar(.34);s.position.set(Math.cos(a)*rr,y,Math.sin(a)*rr);treeG.add(s)}
+const balls=[],lights=[];
+const bc=[0xff1744,0xffd600,0x40c4ff,0xff4081,0xffffff];
+function surf(t,hf){const a=Math.random()*Math.PI*2,rr=t.R*(1-hf)*1.02;return [Math.cos(a)*rr,t.b+hf*t.h,Math.sin(a)*rr]}
+for(let i=0;i<70;i++){const t=tiers[Math.floor(Math.random()*NT)],[x,y,z]=surf(t,.08+Math.random()*.5);
+ const b=new THREE.Mesh(new THREE.SphereGeometry(.2,14,14),new THREE.MeshStandardMaterial({color:bc[i%5],metalness:.45,roughness:.18,emissive:bc[i%5],emissiveIntensity:.45}));b.position.set(x,y,z);treeG.add(b)}
+for(let i=0;i<(LOW?60:110);i++){const t=tiers[Math.floor(Math.random()*NT)],[x,y,z]=surf(t,.05+Math.random()*.6);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:[0xffe082,0xff8a80,0x80d8ff][i%3],blending:THREE.AdditiveBlending,depthWrite:false}));
+ s.scale.setScalar(.5);s.position.set(x,y,z);s.userData.ph=Math.random()*6;treeG.add(s);lights.push(s)}
+// Name "Yến" on tree
+await document.fonts.load('800 90px "Be Vietnam Pro"');
+const cv=document.createElement('canvas');cv.width=512;cv.height=200;const g=cv.getContext('2d');
+g.font='800 120px "Be Vietnam Pro",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';
+g.shadowColor='#ff9800';g.shadowBlur=30;g.fillStyle='#ffe27a';g.fillText('Yến',256,100);g.fillText('Yến',256,100);
+const nm=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));
+nm.scale.set(3.6,1.4,1);nm.position.set(0,6,0);
+// Top star
+const star=new THREE.Sprite(new THREE.SpriteMaterial({map:starT,color:0xffe066,blending:THREE.AdditiveBlending}));
+star.scale.set(2.2,2.2,1);star.position.set(0,12.9,0);scene.add(star);
+
+// Hit zone for clicking tree
+const hit=new THREE.Mesh(new THREE.ConeGeometry(4.6,12.5,16),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=6.8;scene.add(hit);
+
+// Gifts
+const gifts=[];
+const gcols=[0xd32f2f,0x1565c0,0x2e7d32,0x8e24aa,0xf9a825];
+[[3.6,.6,1.5,1.2],[-3.4,.5,2,1],[1.5,.5,4,1],[-1.8,.45,-3.6,.9],[4.2,.45,-1.5,.9],[-4.4,.4,-.6,.8],[.2,.4,-4.6,.8]].forEach(([x,y,z,s],i)=>{
+ const g=new THREE.Group();const c=gcols[i%5];
+ g.add(new THREE.Mesh(new THREE.BoxGeometry(s,s,s),new THREE.MeshStandardMaterial({color:c,roughness:.4,metalness:.2})));
+ const rm=new THREE.MeshStandardMaterial({color:0xffd54f,emissive:0x664400,metalness:.6,roughness:.3});
+ g.add(new THREE.Mesh(new THREE.BoxGeometry(s*1.02,s*1.02,s*.18),rm));
+ g.add(new THREE.Mesh(new THREE.BoxGeometry(s*.18,s*1.02,s*1.02),rm));
+ const bow=new THREE.Mesh(new THREE.TorusKnotGeometry(s*.12,s*.04,40,6),rm);bow.position.y=s*.6;g.add(bow);
+ g.position.set(x,s/2,z);g.rotation.y=Math.random()*3;scene.add(g);gifts.push(g);
+});
+
+// Ground
+const snowBump=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=512;const g=cv.getContext('2d');g.fillStyle='#808080';g.fillRect(0,0,512,512);
+ for(let i=0;i<5000;i++){const x=Math.random()*512,y=Math.random()*512,r=2+Math.random()*14,v=100+Math.random()*60|0;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${v},${v},${v},.35)`);gr.addColorStop(1,'rgba(128,128,128,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
+ const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(10,10);return t})();
+const ground=new THREE.Mesh(new THREE.CircleGeometry(40,48),new THREE.MeshStandardMaterial({color:0xe6eeff,roughness:.92,bumpMap:snowBump,bumpScale:2.2}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+// Snow
+const SN=LOW?1100:2500,sp=new Float32Array(SN*3);
+for(let i=0;i<SN;i++){sp.set([(Math.random()-.5)*50,Math.random()*30,(Math.random()-.5)*50],i*3)}
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+const snow=new THREE.Points(sg,new THREE.PointsMaterial({size:.25,map:dot,color:0xffffff,transparent:true,depthWrite:false}));scene.add(snow);
+
+// Background twinkle stars
+const bp=new Float32Array(900);for(let i=0;i<300;i++){const v=new THREE.Vector3().randomDirection().multiplyScalar(90);v.y=Math.abs(v.y);bp.set([v.x,v.y,v.z],i*3)}
+const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(bp,3));
+scene.add(new THREE.Points(bg,new THREE.PointsMaterial({size:1.2,map:dot,transparent:true,fog:false,depthWrite:false})));
+
+// ===== Scenery =====
+const W=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o));
+const glow=(x,y,z,col,sz)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:col,blending:THREE.AdditiveBlending,depthWrite:false}));s.scale.setScalar(sz);s.position.set(x,y,z);scene.add(s);return s};
+// moon
+const moon=new THREE.Mesh(new THREE.SphereGeometry(4,32,32),new THREE.MeshBasicMaterial({color:0xfff6d5,fog:false}));moon.position.set(-38,32,-70);scene.add(moon);
+glow(-38,32,-70,0xfff0b0,30).material.fog=false;
+// hills
+for(const [x,z,s] of [[-30,-30,14],[10,-40,18],[40,-25,13],[-5,-45,10]]){const h=new THREE.Mesh(new THREE.SphereGeometry(s,24,16,0,Math.PI*2,0,Math.PI/2),W(0xeef4ff));h.position.set(x,0,z);h.scale.y=.45;scene.add(h)}
+// snowy pines forest
+function pine(x,z,s){const g=new THREE.Group();
+ {const tk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.3,1,8),W(0x4a2e18));tk.position.y=.5;g.add(tk)}
+ for(let i=0;i<4;i++){const R=(1.7-i*.35)*s,m=new THREE.Mesh(new THREE.ConeGeometry(R,1.6*s,10),W(0x1a5a34,{flatShading:true}));m.position.y=1+i*1.0*s+.7*s;g.add(m);
+  const cap=new THREE.Mesh(new THREE.ConeGeometry(R*.62,.8*s,10),W(0xffffff));cap.position.y=m.position.y+.55*s;g.add(cap)}
+ g.position.set(x,0,z);scene.add(g)}
+for(let i=0;i<(LOW?22:46);i++){const a=Math.random()*Math.PI*2,r=14+Math.random()*16;pine(Math.cos(a)*r,Math.sin(a)*r-2,.8+Math.random()*.9)}
+// snowmen
+function snowman(x,z,ry){const g=new THREE.Group(),wm=W(0xffffff);
+ [[.9,.9],[.65,2.0],[.45,2.9]].forEach(([r,y])=>{const b=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),wm);b.position.y=y;g.add(b)});
+ const nose=new THREE.Mesh(new THREE.ConeGeometry(.08,.5,8),W(0xff7a18));nose.rotation.x=Math.PI/2;nose.position.set(0,2.9,.5);g.add(nose);
+ for(const e of[-.15,.15]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.05,8,8),W(0x111111));eye.position.set(e,3.0,.4);g.add(eye)}
+ const hat=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.5,16),W(0x111111));hat.position.y=3.5;g.add(hat);
+ const br=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.06,16),W(0x111111));br.position.y=3.27;g.add(br);
+ const sc=new THREE.Mesh(new THREE.TorusGeometry(.4,.1,8,20),W(0xd32f2f));sc.rotation.x=Math.PI/2;sc.position.y=2.55;g.add(sc);
+ for(let i=0;i<3;i++){const bt=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),W(0x111111));bt.position.set(0,1.7+i*.35,.62);g.add(bt)}
+ g.position.set(x,0,z);g.rotation.y=ry;scene.add(g)}
+snowman(7,5,-.6);snowman(-7.5,4,.7);
+// candy canes
+function cane(x,z){const g=new THREE.Group();
+ const st=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,2.2,12),W(0xffffff));st.position.y=1.1;g.add(st);
+ const hk=new THREE.Mesh(new THREE.TorusGeometry(.4,.12,10,20,Math.PI),W(0xe53935));hk.position.set(.4,2.2,0);g.add(hk);
+ for(let i=0;i<5;i++){const r=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.2,12),W(0xe53935));r.position.y=.2+i*.4;g.add(r)}
+ g.position.set(x,0,z);scene.add(g)}
+[[5,8],[-5,8.5],[9,-1],[-9.5,0],[3,-8],[-4,-7.5]].forEach(([x,z])=>cane(x,z));
+// lamp posts
+function lamp(x,z){const g=new THREE.Group();
+ const p=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,3.4,8),W(0x222222));p.position.y=1.7;g.add(p);
+ const b=new THREE.Mesh(new THREE.SphereGeometry(.28,16,16),new THREE.MeshBasicMaterial({color:0xffe082}));b.position.y=3.5;g.add(b);
+ g.position.set(x,0,z);scene.add(g);glow(x,3.5,z,0xffc860,3.2);const l=new THREE.PointLight(0xffc860,8,9);l.position.set(x,3.5,z);scene.add(l)}
+[[11,7],[-11,7],[12,-6],[-12,-6]].forEach(([x,z])=>lamp(x,z));
+// cabin
+(function(){const g=new THREE.Group();
+ {const bx=new THREE.Mesh(new THREE.BoxGeometry(5,3,4),W(0x7a4a26));bx.position.y=1.5;g.add(bx)}
+ const rf=new THREE.Mesh(new THREE.ConeGeometry(3.9,2,4),W(0xffffff));rf.rotation.y=Math.PI/4;rf.position.y=4;g.add(rf);
+ const wm=new THREE.MeshBasicMaterial({color:0xffcf5a});
+ for(const x of[-1.4,1.4]){const w=new THREE.Mesh(new THREE.PlaneGeometry(.9,.9),wm);w.position.set(x,1.7,2.01);g.add(w)}
+ const d=new THREE.Mesh(new THREE.PlaneGeometry(.9,1.6),W(0x3e1f0d));d.position.set(0,.8,2.01);g.add(d);
+ const ch=new THREE.Mesh(new THREE.BoxGeometry(.6,1.4,.6),W(0x6b3a1e));ch.position.set(1.4,4.6,0);g.add(ch);
+ g.position.set(-16,0,-12);g.rotation.y=.5;scene.add(g);glow(-16,2,-9.5,0xffbb44,6)})();
+// fence + wreath-less fairy lights string
+for(let i=-6;i<=6;i++){const f=new THREE.Mesh(new THREE.BoxGeometry(.18,1,.18),W(0xb98a5a));f.position.set(i*1.6,.5,-9);scene.add(f)}
+const rail=new THREE.Mesh(new THREE.BoxGeometry(20,.12,.12),W(0xb98a5a));rail.position.set(0,.8,-9);scene.add(rail);
+for(let i=0;i<40;i++)glow(-9.6+i*.5,.9+Math.sin(i)*.1,-9,[0xff5252,0xffd740,0x69f0ae,0x40c4ff][i%4],.7);
+// big stars in sky & floating sparkles
+const sparks=[];for(let i=0;i<60;i++){const s=glow((Math.random()-.5)*36,Math.random()*14+1,(Math.random()-.5)*36,0xfff0b0,.35);s.userData.p=Math.random()*6;sparks.push(s)}
+// sleigh
+(function(){const g=new THREE.Group();
+ const b=new THREE.Mesh(new THREE.BoxGeometry(2.4,.7,1.2),W(0xc62828));b.position.y=.7;g.add(b);
+ for(const z of[-.5,.5]){const r=new THREE.Mesh(new THREE.BoxGeometry(2.8,.1,.1),W(0xffd54f));r.position.set(0,.2,z);g.add(r)}
+ const sk=new THREE.Mesh(new THREE.SphereGeometry(.6,12,12),W(0x2e7d32));sk.position.set(-.3,1.3,0);g.add(sk);
+ g.position.set(13,0,6);g.rotation.y=-.9;scene.add(g)})();
+const bgm=document.getElementById('bgm'),mus=document.getElementById('mus');let want=true;
+const st=document.getElementById('start');
+function playM(){if(!want)return;bgm.play().then(()=>st.style.display='none').catch(()=>{st.style.display='flex'})}
+st.onclick=()=>{bgm.play().catch(()=>{});st.style.display='none'};
+playM();
+mus.onclick=e=>{e.stopPropagation();want=!want;mus.classList.toggle('off',!want);want?bgm.play().catch(()=>{}):bgm.pause()};
+mus.addEventListener('pointerdown',e=>e.stopPropagation());// ===== Animals, tents, mini trees =====
+const anims=[];
+const M=(g,geo,col,x,y,z,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(geo,W(col));m.position.set(x,y,z);m.scale.set(sx,sy,sz);g.add(m);return m};
+const SP=new THREE.SphereGeometry(1,16,12);
+function miniTree(x,z,s){const g=new THREE.Group();
+ M(g,new THREE.CylinderGeometry(.12,.16,.5,6),0x5d3a1a,0,.25,0);
+ for(let i=0;i<3;i++)M(g,new THREE.ConeGeometry(1-i*.25,1.1,12),0x1b7a3c,0,.9+i*.6,0);
+ for(let i=0;i<8;i++){const a=i*2.4,y=.8+(i%3)*.5,r=.8-(i%3)*.25;M(g,SP,[0xff1744,0xffd600,0x40c4ff][i%3],Math.cos(a)*r,y,Math.sin(a)*r,.07,.07,.07)}
+ const st=new THREE.Sprite(new THREE.SpriteMaterial({map:starT,color:0xffe066,blending:THREE.AdditiveBlending}));st.scale.setScalar(.5);st.position.y=2.55;g.add(st);
+ g.scale.setScalar(s);g.position.set(x,0,z);scene.add(g)}
+for(let i=0;i<(LOW?9:22);i++){const a=Math.random()*6.28,r=8+Math.random()*7;miniTree(Math.cos(a)*r,Math.sin(a)*r,1+Math.random()*.8)}
+function tent(x,z,col,ry){const g=new THREE.Group();
+ M(g,new THREE.CylinderGeometry(2,2,1.6,16),0xffffff,0,.8,0);
+ for(let i=0;i<8;i+=2){const w=new THREE.Mesh(new THREE.CylinderGeometry(2.02,2.02,1.6,16,1,false,i*Math.PI/4,Math.PI/4),W(col));w.position.y=.8;g.add(w)}
+ for(let i=0;i<8;i++){const w=new THREE.Mesh(new THREE.ConeGeometry(2.4,1.8,16,1,false,i*Math.PI/4,Math.PI/4),W(i%2?0xffffff:col));w.position.y=2.5;g.add(w)}
+ M(g,new THREE.CylinderGeometry(.03,.03,1,6),0x888888,0,3.9,0);M(g,new THREE.BoxGeometry(.5,.3,.02),0xffd54f,.25,4.2,0);
+ const door=new THREE.Mesh(new THREE.PlaneGeometry(.9,1.2),new THREE.MeshBasicMaterial({color:0xffc860}));door.position.set(0,.65,2.01);g.add(door);
+ g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);glow(x+Math.sin(ry)*2.3,.8,z+Math.cos(ry)*2.3,0xffc860,3)}
+tent(-12,11,0xe53935,.5);tent(13,-10,0x1e88e5,3.6);tent(-14,-4,0x8e24aa,1.4);tent(15,10,0xfb8c00,-.8);
+// Santa flying sleigh
+(function(){const g=new THREE.Group();
+ M(g,new THREE.BoxGeometry(2.4,.7,1.2),0xc62828,0,.7,0);M(g,SP,0x2e7d32,-.4,1.3,0,.55,.55,.55);M(g,SP,0xe53935,-.4,1.9,0,.3,.3,.3);
+ for(const z of[-.5,.5])M(g,new THREE.BoxGeometry(2.8,.1,.1),0xffd54f,0,.2,z);
+ window.sleighG=g;
+ const tr=glow(0,.7,0,0xffe082,3);g.add(tr);scene.add(g);
+ anims.push(t=>{const u=(t*.04)%1;g.position.set(-60+u*120,22+Math.sin(t)*1.2,-18);g.rotation.y=0;g.rotation.z=Math.sin(t*2)*.05})})();
+// hot air balloons
+[[-20,16,-6,0xe53935],[22,13,-14,0x1e88e5],[0,19,-30,0xfdd835]].forEach(([x,y,z,col],i)=>{const g=new THREE.Group();
+ M(g,SP,col,0,2,0,1.6,2,1.6);for(let k=0;k<4;k++)M(g,new THREE.CylinderGeometry(.9,1.4,.04,4),0xffffff,0,1+k*.9,0,.3,.3,.3);
+ M(g,new THREE.BoxGeometry(.8,.6,.8),0x8d6e3f,0,-.8,0);for(const sx of[-.35,.35])M(g,new THREE.CylinderGeometry(.02,.02,1.5,4),0x444444,sx,0,0);
+ g.position.set(x,y,z);scene.add(g);anims.push(t=>{g.position.y=y+Math.sin(t*.6+i)*1.2;g.position.x=x+Math.sin(t*.1+i)*3})});
+// ===== Realistic Santa + reindeer sled on the snow =====
+const UP=new THREE.Vector3(0,1,0);
+function rod(g,a,b,r,col){const d=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),W(col));m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(UP,d.clone().normalize());g.add(m);return m}
+function antler(s){const g=new THREE.Group(),col=0xd9bf8f;
+ const pts=[[0,0,0],[-.06,.22,.05],[-.16,.45,.1],[-.14,.7,.17],[-.06,.9,.25]].map(([x,y,z])=>new THREE.Vector3(x,y,z*s));
+ g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),16,.024,6),W(col,{roughness:.7})));
+ [1,2,3].forEach(i=>rod(g,pts[i],pts[i].clone().add(new THREE.Vector3(.26,.2,.05*s)),.015,col));return g}
+function makeReindeer(red){const R=new THREE.Group(),br=0x8b5a32,cream=0xf0e4cf,dark=0x2a1a10;
+ const cap=(r,l)=>new THREE.CapsuleGeometry(r,l,6,14);
+ const body=M(R,cap(.36,.85),br,0,1.1,0);body.rotation.z=Math.PI/2;body.scale.set(1,1,.82);
+ M(R,SP,cream,.6,1.0,0,.3,.34,.27);M(R,SP,br,-.5,1.18,0,.36,.34,.3);M(R,SP,cream,-.72,1.22,0,.11,.11,.11);
+ const neck=M(R,cap(.15,.5),br,.78,1.52,0);neck.rotation.z=-.75;M(R,SP,cream,.88,1.5,0,.14,.3,.13).rotation.z=-.4;
+ const head=new THREE.Group();head.position.set(1.1,1.85,0);R.add(head);
+ M(head,SP,br,0,0,0,.26,.19,.16);M(head,SP,0x7b4c2a,.27,-.07,0,.2,.12,.1);
+ const nose=M(head,SP,red?0xff1744:dark,.45,-.06,0,.055,.05,.05);
+ if(red){nose.material=new THREE.MeshBasicMaterial({color:0xff2a2a});const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:0xff1744,blending:THREE.AdditiveBlending,depthWrite:false}));gl.scale.setScalar(.45);gl.position.set(.47,-.06,0);head.add(gl)}
+ for(const z of[-1,1]){M(head,SP,0x111111,.13,.06,z*.12,.03,.035,.03);const ear=M(head,new THREE.ConeGeometry(.06,.26,8),br,-.1,.17,z*.17);ear.rotation.x=z*.9;ear.rotation.z=.5;
+  const a=antler(z);a.position.set(-.06,.14,z*.08);a.rotation.set(0,0,-.35);a.scale.setScalar(.95);head.add(a)}
+ const legs=[];
+ for(const [x,z,ph] of[[.5,-.2,0],[.5,.2,Math.PI],[-.5,-.2,Math.PI],[-.5,.2,0]]){const lg=new THREE.Group();lg.position.set(x,.95,z);R.add(lg);
+  M(lg,cap(.075,.3),br,0,-.22,0);const low=new THREE.Group();low.position.set(0,-.42,0);lg.add(low);
+  M(low,cap(.05,.3),0x6b4220,0,-.2,0);M(low,new THREE.ConeGeometry(.06,.1,8),dark,0,-.47,0);lg.userData.ph=ph;legs.push(lg)}
+ R.userData={legs,head};return R}
+const sledAnims=[];
+(function(){const S=new THREE.Group(),red=0xc62828,gold=0xffd54f,skin=0xffcc99,white=0xffffff;
+ M(S,new THREE.BoxGeometry(2.8,.6,1.3),red,0,.8,0);M(S,new THREE.BoxGeometry(.2,1,1.3),red,-1.4,1.1,0);M(S,new THREE.BoxGeometry(2.9,.08,1.35),gold,0,1.12,0);
+ for(const z of[-.55,.55]){M(S,new THREE.BoxGeometry(3.3,.1,.1),gold,0,.2,z);const t=M(S,new THREE.TorusGeometry(.35,.05,8,16,Math.PI),gold,1.65,.55,z);t.rotation.z=-Math.PI/2;M(S,new THREE.BoxGeometry(.08,.5,.08),gold,-.8,.45,z);M(S,new THREE.BoxGeometry(.08,.5,.08),gold,.8,.45,z)}
+ // sack + gifts
+ M(S,SP,0xd32f2f,-.75,1.7,0,.78,.85,.78);const tie=M(S,new THREE.TorusGeometry(.3,.07,8,16),gold,-.75,2.4,0);tie.rotation.x=Math.PI/2;M(S,SP,0xd32f2f,-.75,2.6,0,.2,.32,.2);
+ M(S,new THREE.BoxGeometry(.5,.45,.5),0x1e88e5,-1.05,1.37,.5);M(S,new THREE.BoxGeometry(.52,.08,.52),gold,-1.05,1.4,.5);M(S,new THREE.BoxGeometry(.42,.4,.42),0x43a047,-.45,1.35,-.5);
+ // Santa
+ const sy=1.12;M(S,new THREE.CapsuleGeometry(.3,.35,6,14),red,.55,sy+.55,0);
+ M(S,new THREE.CylinderGeometry(.31,.31,.09,16),0x111111,.55,sy+.4,0);M(S,new THREE.BoxGeometry(.05,.11,.1),gold,.86,sy+.4,0);
+ M(S,new THREE.CylinderGeometry(.32,.32,.05,16),white,.55,sy+.1,0);
+ M(S,SP,skin,.62,sy+1.18,0,.22,.22,.21);M(S,SP,0xff9aa2,.82,sy+1.14,0,.05,.05,.05);
+ for(const z of[-.08,.08])M(S,SP,0x111111,.8,sy+1.24,z,.025,.03,.025);
+ for(const z of[-.15,.15])M(S,SP,0xff8a80,.78,sy+1.12,z,.04,.03,.03);
+ M(S,SP,white,.72,sy+.92,0,.2,.3,.22);M(S,SP,white,.82,sy+1.02,0,.1,.06,.2);
+ for(const z of[-.1,.1])M(S,SP,white,.78,sy+1.3,z,.1,.04,.05);
+ const hat=M(S,new THREE.ConeGeometry(.24,.55,16),red,.5,sy+1.68,0);hat.rotation.z=.35;
+ const br=M(S,new THREE.TorusGeometry(.2,.07,8,18),white,.62,sy+1.42,0);br.rotation.x=Math.PI/2;br.rotation.y=.2;M(S,SP,white,.33,sy+1.92,0,.09,.09,.09);
+ for(const z of[-1,1]){rod(S,new THREE.Vector3(.5,sy+.95,z*.3),new THREE.Vector3(1.05,sy+.6,z*.24),.075,red);M(S,SP,0x111111,1.08,sy+.58,z*.24,.09,.08,.09);M(S,SP,white,.98,sy+.62,z*.24,.085,.085,.085);
+  M(S,new THREE.BoxGeometry(.3,.2,.14),0x111111,1.0,sy+.1,z*.18)}
+ // two reindeer
+ const deer=[makeReindeer(true),makeReindeer(false)];
+ deer.forEach((d,i)=>{const z=i?.85:-.85;d.position.set(4.7,0,z);d.scale.setScalar(1.15);S.add(d);
+  rod(S,new THREE.Vector3(1.08,sy+.6,z*.28),new THREE.Vector3(4.7+.55,1.5*1.15,z),.018,0x3b2410);
+  rod(S,new THREE.Vector3(1.6,.55,z*.5),new THREE.Vector3(4.7+.2,1.0,z),.03,0x3b2410)});
+ const puffs=[];for(let i=0;i<14;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:0xffffff,transparent:true,depthWrite:false}));scene.add(sp);puffs.push(sp)}
+ scene.add(S);let pi=0;
+ anims.push(t=>{const x=Math.sin(t*.25)*6,v=Math.cos(t*.25);S.position.set(x,Math.sin(t*3)*.02,9.5);S.rotation.y+=(((v>=0?0:Math.PI)-S.rotation.y)*.04);
+  deer.forEach((d,i)=>{d.userData.legs.forEach(l=>l.rotation.z=Math.sin(t*5+l.userData.ph+i)*.35);d.userData.head.rotation.z=Math.sin(t*2.5+i)*.07-.05});
+  const sp=puffs[pi++%14];sp.position.set(x-Math.sign(v)*3.2,.3+Math.random()*.4,9.5+(Math.random()-.5)*1.5);sp.userData.l=1;
+  puffs.forEach(q=>{q.userData.l=(q.userData.l||0)*.94;q.material.opacity=q.userData.l*.5;q.scale.setScalar(.4+(1-q.userData.l)*1.4)})})})();
+// ===== Real animated 3D animals (glTF) =====
+const mixers=[],gltfL=new GLTFLoader(),B='https://raw.githubusercontent.com/mrdoob/three.js/r160/examples/models/gltf/';
+function fit(o,size){const v=new THREE.Vector3();new THREE.Box3().setFromObject(o).getSize(v);o.scale.multiplyScalar(size/Math.max(v.x,v.y,v.z))}
+function spawn(gltf,size,clip,speed=1){const inner=SU.clone(gltf.scene);fit(inner,size);
+ const box=new THREE.Box3().setFromObject(inner);inner.position.y-=box.min.y;
+ const g=new THREE.Group();g.add(inner);
+ const mx=new THREE.AnimationMixer(inner);if(gltf.animations[clip]){const a=mx.clipAction(gltf.animations[clip]);a.timeScale=speed;a.play()}
+ mixers.push(mx);inner.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=true}});scene.add(g);return g}
+const loadG=u=>gltfL.loadAsync(B+u);
+(async()=>{
+ try{ // foxes
+  const f=await gltfL.loadAsync('https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/Fox/glTF-Binary/Fox.glb');
+  [[0,0,7,.4],[0,0,8.4,-.35],[0,0,6.3,.3],[-4,6,2.5,.5]].forEach(([cx,cz,r,sp],i)=>{const g=spawn(f,2,1,1.2);
+   anims.push(t=>{const a=t*sp+i*2;g.position.set(cx+Math.cos(a)*r,0,cz+Math.sin(a)*r);g.rotation.y=sp>0?-a:-a+Math.PI})})
+ }catch(e){console.warn('fox',e)}
+ try{ // horses: roam + pull sleigh
+  const h=await loadG('Horse.glb');
+  [[0,0,11.5,.15],[0,0,13.5,-.12]].forEach(([cx,cz,r,sp],i)=>{const g=spawn(h,2.8,0,1);
+   anims.push(t=>{const a=t*sp+i*3;g.position.set(cx+Math.cos(a)*r,0,cz+Math.sin(a)*r);g.rotation.y=sp>0?-a:-a+Math.PI})});
+  if(window.sleighG)for(let i=0;i<3;i++){const g=spawn(h,2.2,0,1.3);g.rotation.y=Math.PI/2;g.position.set(3.4+i*2.6,0,0);window.sleighG.add(g);scene.remove(g);window.sleighG.add(g)}
+ }catch(e){console.warn('horse',e)}
+ for(const [file,n,r0,h0] of [['Flamingo.glb',3,6,8],['Stork.glb',3,8,10],['Parrot.glb',3,10,12]]){
+  try{const b=await loadG(file);
+   for(let i=0;i<n;i++){const g=spawn(b,1.6,0,1);const r=r0+i*2,hh=h0+i,sp=.2+i*.04,ph=i*2;
+    anims.push(t=>{const a=t*sp+ph;g.position.set(Math.cos(a)*r,hh+Math.sin(t+ph)*.6,Math.sin(a)*r);g.rotation.y=-a})}
+  }catch(e){console.warn(file,e)}}
+})();
+const clk2=new THREE.Clock();
+// ===== Quality upgrade: aurora, sparkling snow, glow =====
+const auroraM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false,uniforms:{uTime:{value:0}},
+ vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'varying vec2 vUv;uniform float uTime;void main(){float w=sin(vUv.x*6.+uTime*.3)*.5+sin(vUv.x*13.-uTime*.5)*.25+sin(vUv.x*29.+uTime*.9)*.1;float y=vUv.y+w*.12;float band=smoothstep(.15,.55,y)*smoothstep(1.,.5,y);float rays=.55+.45*sin(vUv.x*90.+w*9.);vec3 col=mix(vec3(.1,1.,.55),vec3(.55,.3,1.),vUv.y);gl_FragColor=vec4(col*band*rays*.55*smoothstep(0.,.1,vUv.x)*smoothstep(1.,.9,vUv.x),1.);}'});
+const aur=new THREE.Mesh(new THREE.PlaneGeometry(260,60),auroraM);aur.position.set(0,48,-100);scene.add(aur);
+const aur2=new THREE.Mesh(new THREE.PlaneGeometry(200,45),auroraM);aur2.position.set(-70,40,-60);aur2.rotation.y=.9;scene.add(aur2);
+// big soft flakes
+const BN=LOW?120:450,bp2=new Float32Array(BN*3);for(let i=0;i<BN;i++)bp2.set([(Math.random()-.5)*40,Math.random()*22,(Math.random()-.5)*40],i*3);
+const bg2=new THREE.BufferGeometry();bg2.setAttribute('position',new THREE.BufferAttribute(bp2,3));
+scene.add(new THREE.Points(bg2,new THREE.PointsMaterial({size:.55,map:dot,color:0xffffff,transparent:true,opacity:.6,depthWrite:false})));
+anims.push(t=>{const a=bg2.attributes.position.array;for(let i=0;i<BN;i++){a[i*3+1]-=.025+(i%4)*.008;a[i*3]+=Math.sin(t*.7+i)*.006;if(a[i*3+1]<0)a[i*3+1]=22}bg2.attributes.position.needsUpdate=true;auroraM.uniforms.uTime.value=t});
+// ground glitter
+const glit=[];for(let i=0;i<(LOW?25:90);i++){const a=Math.random()*6.28,r=3+Math.random()*26,s=glow(Math.cos(a)*r,.08,Math.sin(a)*r,0xcfe4ff,.28);s.userData.p=Math.random()*10;glit.push(s)}
+anims.push(t=>glit.forEach(s=>s.material.opacity=Math.max(0,Math.sin(t*3+s.userData.p)*1.2-.2)));
+// warm light pulse + star light
+const sl=new THREE.PointLight(0xffd36a,18,14);sl.position.set(0,12.2,0);scene.add(sl);
+anims.push(t=>{sl.intensity=16+Math.sin(t*4)*3;pl.intensity=55+Math.sin(t*2.2)*6});
+// shadows for everything solid
+moon.castShadow=false;
+scene.traverse(o=>{if(o.isMesh&&o!==ground&&o!==moon&&o!==aur&&o!==aur2&&o!==hit){o.castShadow=true;o.receiveShadow=true}});
+// Interaction
+let burst=0;const ray=new THREE.Raycaster(),m=new THREE.Vector2();let down=null;
+r.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+r.domElement.addEventListener('pointerup',e=>{
+ if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
+ m.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(m,cam);
+ if(ray.intersectObjects([hit,...gifts],true).length){
+  burst=1;for(let i=0;i<N;i++){vel[i*3]=(Math.random()-.5)*.5;vel[i*3+1]=Math.random()*.4;vel[i*3+2]=(Math.random()-.5)*.5}
+  setTimeout(()=>card.classList.add('show'),700);
+ }});
+const card=document.getElementById('card');
+document.getElementById('close').onclick=()=>{card.classList.remove('show');burst=0};
+
+const clock=new THREE.Clock();
+function loop(){
+ requestAnimationFrame(loop);const t=clock.getElapsedTime();
+ const p=geo.attributes.position.array;
+ for(let i=0;i<N*3;i++){
+  if(burst){p[i]+=vel[i]}
+  else{p[i]+=(home[i]-p[i])*.06}
+ }
+ geo.attributes.position.needsUpdate=true;
+ treeMat.size=.2+Math.sin(t*3)*.04;
+ star.scale.setScalar(2.6+Math.sin(t*4)*.4);star.material.rotation=t*.5;
+ const s=sg.attributes.position.array;
+ for(let i=0;i<SN;i++){s[i*3+1]-=.04+(i%5)*.01;s[i*3]+=Math.sin(t+i)*.004;if(s[i*3+1]<0)s[i*3+1]=30}
+ sg.attributes.position.needsUpdate=true;
+ gifts.forEach((g,i)=>g.position.y=g.children[0].geometry.parameters.height/2+Math.abs(Math.sin(t*2+i))*.08);
+ lights.forEach(l=>l.material.opacity=.4+.6*Math.abs(Math.sin(t*2.5+l.userData.ph)));
+ sparks.forEach(s=>{s.material.opacity=.3+.7*Math.abs(Math.sin(t*2+s.userData.p));s.position.y+=Math.sin(t+s.userData.p)*.003});
+ anims.forEach(f=>f(t));const dt=Math.min(clk2.getDelta(),.1);mixers.forEach(m=>m.update(dt));
+ ctl.update();composer.render();
+}
+loop();
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight)});
+</script></body></html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
