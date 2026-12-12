@@ -1,19 +1,19 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Merry Christmas Yến 🎄</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700;800&display=swap&subset=vietnamese" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#03040c;overflow:hidden;font-family:"Be Vietnam Pro","Segoe UI",Arial,sans-serif;color:#ffe9a8}
-#title{position:fixed;top:4%;width:100%;text-align:center;pointer-events:none;font-size:clamp(26px,5vw,58px);letter-spacing:4px;text-shadow:0 0 20px #ffb300,0 0 40px #ff8f00}
-#mus{position:fixed;top:16px;right:16px;z-index:6;width:46px;height:46px;border-radius:50%;border:1px solid #ffd54f;background:#0008;color:#fff;font-size:22px;cursor:pointer}#mus.off{opacity:.5}
-#start{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;text-align:center;background:radial-gradient(#1a1030,#03040c);font-size:clamp(22px,4vw,38px);color:#ffe9a8;text-shadow:0 0 20px #ff9800;cursor:pointer;animation:pulse 1.6s infinite}#start small{display:block;font-size:15px;opacity:.7;margin-top:10px}@keyframes pulse{50%{opacity:.6}}
-#hint{position:fixed;bottom:3%;width:100%;text-align:center;opacity:.7;font-size:14px;pointer-events:none}
-#card{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);z-index:5}
+#title{position:fixed;top:max(14px,env(safe-area-inset-top));left:0;right:0;padding:0 64px;box-sizing:border-box;text-align:center;pointer-events:none;font-size:clamp(20px,5.2vw,54px);line-height:1.25;letter-spacing:2px;text-shadow:0 0 20px #ffb300,0 0 40px #ff8f00;z-index:4}
+#mus{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:6;width:44px;height:44px;border-radius:50%;border:1px solid #ffd54f;background:#0008;color:#fff;font-size:20px;cursor:pointer;backdrop-filter:blur(6px)}#mus.off{opacity:.5}
+#start{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(#1a1030,#03040c);font-size:clamp(22px,5.5vw,38px);color:#ffe9a8;text-shadow:0 0 20px #ff9800;cursor:pointer;animation:pulse 1.6s infinite}#start small{display:block;font-size:15px;opacity:.75;margin-top:10px}@keyframes pulse{50%{opacity:.6}}
+#hint{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:16px;right:16px;text-align:center;opacity:.8;font-size:clamp(12px,3.2vw,14px);pointer-events:none;text-shadow:0 1px 6px #000}
+#card{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.62);backdrop-filter:blur(4px);z-index:5}
 #card.show{display:flex}
-#box{max-height:85vh;overflow:auto;max-width:480px;margin:20px;padding:34px;text-align:center;border:2px solid #ffd54f;border-radius:18px;background:linear-gradient(160deg,#6a0d1a,#1a0509);box-shadow:0 0 50px #ffb300aa;animation:pop .6s}
-#box h2{margin:0 0 14px;font-size:34px;color:#ffd54f;text-shadow:0 0 15px #ff9800}
-#box p{line-height:1.7;font-size:16px;color:#fff3d6}
+#box{max-height:82vh;overflow:auto;width:min(480px,88vw);box-sizing:border-box;margin:16px;padding:clamp(22px,5vw,34px);text-align:center;border:2px solid #ffd54f;border-radius:18px;background:linear-gradient(160deg,#6a0d1a,#1a0509);box-shadow:0 0 50px #ffb300aa;animation:pop .6s}
+#box h2{margin:0 0 14px;font-size:clamp(22px,5.8vw,34px);color:#ffd54f;text-shadow:0 0 15px #ff9800}
+#box p{line-height:1.7;font-size:clamp(14.5px,3.8vw,16.5px);color:#fff3d6}
 #box button{margin-top:18px;padding:10px 26px;border:0;border-radius:30px;background:#ffd54f;font-size:16px;cursor:pointer}
 @keyframes pop{from{transform:scale(.2) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
 </style>
@@ -36,17 +36,21 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import * as SU from 'three/addons/utils/SkeletonUtils.js';
-const LOW=/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)||Math.min(innerWidth,innerHeight)<600;const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1433);scene.fog=new THREE.FogExp2(0x0b1433,0.012);
-const cam=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,200);cam.position.set(0,7,22);
-const r=new THREE.WebGLRenderer({antialias:!LOW,powerPreference:"high-performance"});r.setSize(innerWidth,innerHeight);r.setPixelRatio((LOW?1.25:Math.min(devicePixelRatio,2)));
+const LOW=/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)||Math.min(innerWidth,innerHeight)<600;
+const PORTRAIT=innerHeight>innerWidth;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1433);scene.fog=new THREE.FogExp2(0x0b1433,0.011);
+const cam=new THREE.PerspectiveCamera(PORTRAIT?62:55,innerWidth/innerHeight,.1,200);
+if(PORTRAIT){cam.position.set(-2.2,8.5,31)}else{cam.position.set(0,7,22)}
+const r=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});r.setSize(innerWidth,innerHeight);r.setPixelRatio(Math.min(devicePixelRatio,LOW?1.75:2));
 document.body.appendChild(r.domElement);
-r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.15;r.shadowMap.enabled=!LOW;r.shadowMap.type=THREE.PCFSoftShadowMap;
+r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.18;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
 const composer=new EffectComposer(r);composer.addPass(new RenderPass(scene,cam));
-const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.75,.55,.88);if(!LOW)composer.addPass(bloom);composer.addPass(new OutputPass());
-const ctl=new OrbitControls(cam,r.domElement);ctl.target.set(0,6.5,0);ctl.enableDamping=true;ctl.autoRotate=true;ctl.autoRotateSpeed=1.2;ctl.maxPolarAngle=Math.PI*.49;ctl.maxDistance=45;ctl.minDistance=8;
-scene.add(new THREE.HemisphereLight(0x6f8fd0,0x1a2338,.7));
-const moonL=new THREE.DirectionalLight(0xaec4ff,1.6);moonL.position.set(-25,38,18);moonL.castShadow=!LOW;
-moonL.shadow.mapSize.set(2048,2048);Object.assign(moonL.shadow.camera,{left:-32,right:32,top:32,bottom:-32,near:1,far:120});moonL.shadow.bias=-.0005;moonL.shadow.normalBias=.05;scene.add(moonL);
+const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),LOW?.65:.75,.55,.86);composer.addPass(bloom);composer.addPass(new OutputPass());
+const ctl=new OrbitControls(cam,r.domElement);ctl.target.set(PORTRAIT?-.8:0,PORTRAIT?5.6:6.5,0);ctl.enableDamping=true;ctl.autoRotate=true;ctl.autoRotateSpeed=1.0;ctl.maxPolarAngle=Math.PI*.49;ctl.maxDistance=48;ctl.minDistance=7;
+if(LOW)document.getElementById('hint').textContent='Vuốt để xoay • Chạm vào cây thông hoặc hộp quà để mở lời chúc 🎁';
+scene.add(new THREE.HemisphereLight(0x6f8fd0,0x1a2338,.75));
+const moonL=new THREE.DirectionalLight(0xaec4ff,1.6);moonL.position.set(-25,38,18);moonL.castShadow=true;
+moonL.shadow.mapSize.set(LOW?1024:2048,LOW?1024:2048);Object.assign(moonL.shadow.camera,{left:-32,right:32,top:32,bottom:-32,near:1,far:120});moonL.shadow.bias=-.0005;moonL.shadow.normalBias=.05;scene.add(moonL);
 const pl=new THREE.PointLight(0xffc062,60,40);pl.position.set(0,7,4);scene.add(pl);
 
 function tex(draw){const c=document.createElement('canvas');c.width=c.height=64;draw(c.getContext('2d'));return new THREE.CanvasTexture(c)}
@@ -54,7 +58,7 @@ const dot=tex(g=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorS
 const starT=tex(g=>{g.fillStyle='#fff';g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?12:30;g.lineTo(32+Math.cos(a)*rr,32+Math.sin(a)*rr)}g.fill()});
 
 // Tree particles
-const N=LOW?1800:3500,pos=new Float32Array(N*3),col=new Float32Array(N*3),home=new Float32Array(N*3),vel=new Float32Array(N*3);
+const N=LOW?3000:3500,pos=new Float32Array(N*3),col=new Float32Array(N*3),home=new Float32Array(N*3),vel=new Float32Array(N*3);
 const pal=[0xffc400,0xffd54f,0xff2d2d,0x2e9e4f,0xffffff,0xffa000].map(c=>new THREE.Color(c));
 const H=12;
 for(let i=0;i<N;i++){
@@ -93,7 +97,7 @@ const bc=[0xff1744,0xffd600,0x40c4ff,0xff4081,0xffffff];
 function surf(t,hf){const a=Math.random()*Math.PI*2,rr=t.R*(1-hf)*1.02;return [Math.cos(a)*rr,t.b+hf*t.h,Math.sin(a)*rr]}
 for(let i=0;i<70;i++){const t=tiers[Math.floor(Math.random()*NT)],[x,y,z]=surf(t,.08+Math.random()*.5);
  const b=new THREE.Mesh(new THREE.SphereGeometry(.2,14,14),new THREE.MeshStandardMaterial({color:bc[i%5],metalness:.45,roughness:.18,emissive:bc[i%5],emissiveIntensity:.45}));b.position.set(x,y,z);treeG.add(b)}
-for(let i=0;i<(LOW?60:110);i++){const t=tiers[Math.floor(Math.random()*NT)],[x,y,z]=surf(t,.05+Math.random()*.6);
+for(let i=0;i<(LOW?95:110);i++){const t=tiers[Math.floor(Math.random()*NT)],[x,y,z]=surf(t,.05+Math.random()*.6);
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:[0xffe082,0xff8a80,0x80d8ff][i%3],blending:THREE.AdditiveBlending,depthWrite:false}));
  s.scale.setScalar(.5);s.position.set(x,y,z);s.userData.ph=Math.random()*6;treeG.add(s);lights.push(s)}
 // Name "Yến" on tree
@@ -131,7 +135,7 @@ const ground=new THREE.Mesh(new THREE.CircleGeometry(40,48),new THREE.MeshStanda
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
 // Snow
-const SN=LOW?1100:2500,sp=new Float32Array(SN*3);
+const SN=LOW?2000:2500,sp=new Float32Array(SN*3);
 for(let i=0;i<SN;i++){sp.set([(Math.random()-.5)*50,Math.random()*30,(Math.random()-.5)*50],i*3)}
 const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
 const snow=new THREE.Points(sg,new THREE.PointsMaterial({size:.25,map:dot,color:0xffffff,transparent:true,depthWrite:false}));scene.add(snow);
@@ -149,13 +153,27 @@ const moon=new THREE.Mesh(new THREE.SphereGeometry(4,32,32),new THREE.MeshBasicM
 glow(-38,32,-70,0xfff0b0,30).material.fog=false;
 // hills
 for(const [x,z,s] of [[-30,-30,14],[10,-40,18],[40,-25,13],[-5,-45,10]]){const h=new THREE.Mesh(new THREE.SphereGeometry(s,24,16,0,Math.PI*2,0,Math.PI/2),W(0xeef4ff));h.position.set(x,0,z);h.scale.y=.45;scene.add(h)}
+// keep-out zone helper so trees never overlap couple, tents, sled, cabin, snowmen
+const CP={x:-6.4,z:5.2};
+const placedTrees=[];
+function isClear(x,z,minTreeDist=2.3){
+ if(Math.hypot(x-CP.x,z-CP.z)<4.8)return false;
+ if(Math.abs(z-9.5)<3.1&&Math.abs(x)<10.5)return false;
+ if(Math.hypot(x-7,z-5)<2.6||Math.hypot(x+10.8,z-2.2)<2.6)return false;
+ if(Math.hypot(x+16,z+12)<5.5||Math.hypot(x-13,z-6)<3.2)return false;
+ for(const [tx,tz] of [[-12,11],[13,-10],[-14,-4],[15,10]])if(Math.hypot(x-tx,z-tz)<4.2)return false;
+ for(const [lx,lz] of [[11,7],[-11,7],[12,-6],[-12,-6]])if(Math.hypot(x-lx,z-lz)<2.2)return false;
+ for(const [px,pz] of placedTrees)if(Math.hypot(x-px,z-pz)<minTreeDist)return false;
+ return true;
+}
 // snowy pines forest
 function pine(x,z,s){const g=new THREE.Group();
  {const tk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.3,1,8),W(0x4a2e18));tk.position.y=.5;g.add(tk)}
  for(let i=0;i<4;i++){const R=(1.7-i*.35)*s,m=new THREE.Mesh(new THREE.ConeGeometry(R,1.6*s,10),W(0x1a5a34,{flatShading:true}));m.position.y=1+i*1.0*s+.7*s;g.add(m);
   const cap=new THREE.Mesh(new THREE.ConeGeometry(R*.62,.8*s,10),W(0xffffff));cap.position.y=m.position.y+.55*s;g.add(cap)}
  g.position.set(x,0,z);scene.add(g)}
-for(let i=0;i<(LOW?22:46);i++){const a=Math.random()*Math.PI*2,r=14+Math.random()*16;pine(Math.cos(a)*r,Math.sin(a)*r-2,.8+Math.random()*.9)}
+for(let i=0,tries=0;i<(LOW?36:46)&&tries<400;tries++){const a=Math.random()*Math.PI*2,r=15+Math.random()*15,px=Math.cos(a)*r,pz=Math.sin(a)*r-2;
+ if(isClear(px,pz,2.6)){pine(px,pz,.8+Math.random()*.9);placedTrees.push([px,pz]);i++}}
 // snowmen
 function snowman(x,z,ry){const g=new THREE.Group(),wm=W(0xffffff);
  [[.9,.9],[.65,2.0],[.45,2.9]].forEach(([r,y])=>{const b=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),wm);b.position.y=y;g.add(b)});
@@ -166,14 +184,14 @@ function snowman(x,z,ry){const g=new THREE.Group(),wm=W(0xffffff);
  const sc=new THREE.Mesh(new THREE.TorusGeometry(.4,.1,8,20),W(0xd32f2f));sc.rotation.x=Math.PI/2;sc.position.y=2.55;g.add(sc);
  for(let i=0;i<3;i++){const bt=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),W(0x111111));bt.position.set(0,1.7+i*.35,.62);g.add(bt)}
  g.position.set(x,0,z);g.rotation.y=ry;scene.add(g)}
-snowman(7,5,-.6);snowman(-7.5,4,.7);
+snowman(7,5,-.6);snowman(-10.8,2.2,.8);
 // candy canes
 function cane(x,z){const g=new THREE.Group();
  const st=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,2.2,12),W(0xffffff));st.position.y=1.1;g.add(st);
  const hk=new THREE.Mesh(new THREE.TorusGeometry(.4,.12,10,20,Math.PI),W(0xe53935));hk.position.set(.4,2.2,0);g.add(hk);
  for(let i=0;i<5;i++){const r=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.2,12),W(0xe53935));r.position.y=.2+i*.4;g.add(r)}
  g.position.set(x,0,z);scene.add(g)}
-[[5,8],[-5,8.5],[9,-1],[-9.5,0],[3,-8],[-4,-7.5]].forEach(([x,z])=>cane(x,z));
+[[5,7.8],[-2.6,7.6],[9,-1],[-10.5,-1.2],[3,-8],[-4,-7.5]].forEach(([x,z])=>cane(x,z));
 // lamp posts
 function lamp(x,z){const g=new THREE.Group();
  const p=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,3.4,8),W(0x222222));p.position.y=1.7;g.add(p);
@@ -217,7 +235,8 @@ function miniTree(x,z,s){const g=new THREE.Group();
  for(let i=0;i<8;i++){const a=i*2.4,y=.8+(i%3)*.5,r=.8-(i%3)*.25;M(g,SP,[0xff1744,0xffd600,0x40c4ff][i%3],Math.cos(a)*r,y,Math.sin(a)*r,.07,.07,.07)}
  const st=new THREE.Sprite(new THREE.SpriteMaterial({map:starT,color:0xffe066,blending:THREE.AdditiveBlending}));st.scale.setScalar(.5);st.position.y=2.55;g.add(st);
  g.scale.setScalar(s);g.position.set(x,0,z);scene.add(g)}
-for(let i=0;i<(LOW?9:22);i++){const a=Math.random()*6.28,r=8+Math.random()*7;miniTree(Math.cos(a)*r,Math.sin(a)*r,1+Math.random()*.8)}
+for(let i=0,tries=0;i<(LOW?16:20)&&tries<300;tries++){const a=Math.random()*6.28,r=8.2+Math.random()*6.8,tx=Math.cos(a)*r,tz=Math.sin(a)*r;
+ if(isClear(tx,tz,2.8)){miniTree(tx,tz,1+Math.random()*.7);placedTrees.push([tx,tz]);i++}}
 function tent(x,z,col,ry){const g=new THREE.Group();
  M(g,new THREE.CylinderGeometry(2,2,1.6,16),0xffffff,0,.8,0);
  for(let i=0;i<8;i+=2){const w=new THREE.Mesh(new THREE.CylinderGeometry(2.02,2.02,1.6,16,1,false,i*Math.PI/4,Math.PI/4),W(col));w.position.y=.8;g.add(w)}
@@ -304,7 +323,7 @@ const loadG=u=>gltfL.loadAsync(B+u);
 (async()=>{
  try{ // foxes
   const f=await gltfL.loadAsync('https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/Fox/glTF-Binary/Fox.glb');
-  [[0,0,7,.4],[0,0,8.4,-.35],[0,0,6.3,.3],[-4,6,2.5,.5]].forEach(([cx,cz,r,sp],i)=>{const g=spawn(f,2,1,1.2);
+  [[0,0,5.5,.45],[6.8,1.2,2.4,-.45],[3.2,-6.8,2.3,.4],[-1.8,-7.2,2.1,-.4]].forEach(([cx,cz,r,sp],i)=>{const g=spawn(f,2,1,1.2);
    anims.push(t=>{const a=t*sp+i*2;g.position.set(cx+Math.cos(a)*r,0,cz+Math.sin(a)*r);g.rotation.y=sp>0?-a:-a+Math.PI})})
  }catch(e){console.warn('fox',e)}
  try{ // horses: roam + pull sleigh
@@ -327,12 +346,12 @@ const auroraM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blendi
 const aur=new THREE.Mesh(new THREE.PlaneGeometry(260,60),auroraM);aur.position.set(0,48,-100);scene.add(aur);
 const aur2=new THREE.Mesh(new THREE.PlaneGeometry(200,45),auroraM);aur2.position.set(-70,40,-60);aur2.rotation.y=.9;scene.add(aur2);
 // big soft flakes
-const BN=LOW?120:450,bp2=new Float32Array(BN*3);for(let i=0;i<BN;i++)bp2.set([(Math.random()-.5)*40,Math.random()*22,(Math.random()-.5)*40],i*3);
+const BN=LOW?320:450,bp2=new Float32Array(BN*3);for(let i=0;i<BN;i++)bp2.set([(Math.random()-.5)*40,Math.random()*22,(Math.random()-.5)*40],i*3);
 const bg2=new THREE.BufferGeometry();bg2.setAttribute('position',new THREE.BufferAttribute(bp2,3));
 scene.add(new THREE.Points(bg2,new THREE.PointsMaterial({size:.55,map:dot,color:0xffffff,transparent:true,opacity:.6,depthWrite:false})));
 anims.push(t=>{const a=bg2.attributes.position.array;for(let i=0;i<BN;i++){a[i*3+1]-=.025+(i%4)*.008;a[i*3]+=Math.sin(t*.7+i)*.006;if(a[i*3+1]<0)a[i*3+1]=22}bg2.attributes.position.needsUpdate=true;auroraM.uniforms.uTime.value=t});
 // ground glitter
-const glit=[];for(let i=0;i<(LOW?25:90);i++){const a=Math.random()*6.28,r=3+Math.random()*26,s=glow(Math.cos(a)*r,.08,Math.sin(a)*r,0xcfe4ff,.28);s.userData.p=Math.random()*10;glit.push(s)}
+const glit=[];for(let i=0;i<(LOW?70:90);i++){const a=Math.random()*6.28,r=3+Math.random()*26,s=glow(Math.cos(a)*r,.08,Math.sin(a)*r,0xcfe4ff,.28);s.userData.p=Math.random()*10;glit.push(s)}
 anims.push(t=>glit.forEach(s=>s.material.opacity=Math.max(0,Math.sin(t*3+s.userData.p)*1.2-.2)));
 // warm light pulse + star light
 const sl=new THREE.PointLight(0xffd36a,18,14);sl.position.set(0,12.2,0);scene.add(sl);
@@ -340,6 +359,305 @@ anims.push(t=>{sl.intensity=16+Math.sin(t*4)*3;pl.intensity=55+Math.sin(t*2.2)*6
 // shadows for everything solid
 moon.castShadow=false;
 scene.traverse(o=>{if(o.isMesh&&o!==ground&&o!==moon&&o!==aur&&o!==aur2&&o!==hit){o.castShadow=true;o.receiveShadow=true}});
+// ===== Chibi Couple: Romantic Proposal on a Snowy Bench =====
+(function(){
+const C=new THREE.Group();
+const SK=0xffe0c4,WHITE=0xfcfaf7,NAVY=0x233659,JEANS=0x557198,SKIRT=0x5c7aa8,HAIRB=0x8c4e27,HAIRG=0x7a4224,HAIR_DK=0x5c2e16;
+const Ws=(c,o={})=>W(c,Object.assign({roughness:.75,metalness:.05},o));
+const Sk=()=>W(SK,{roughness:.55,metalness:.02});
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const limb=(g,a,b,r,col,skin)=>{
+ const d=new THREE.Vector3().subVectors(b,a),L=Math.max(.01,d.length()-2*r);
+ const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,L,8,16),skin?Sk():Ws(col));
+ m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(UP,d.clone().normalize());g.add(m);return m;
+};
+const ell=(g,col,x,y,z,sx,sy,sz,skin)=>{
+ const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),skin?Sk():Ws(col));
+ m.position.set(x,y,z);m.scale.set(sx,sy,sz);g.add(m);return m;
+};
+
+// High-res Chibi Face Texture (2:1 equirectangular so face sits cleanly on +X with zero seam)
+function makeFaceTex(isGirl){
+ const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const g=cv.getContext('2d');
+ g.fillStyle='#ffe2c8';g.fillRect(0,0,1024,512);
+ // subtle warm chin/cheek shading
+ const sg=g.createRadialGradient(512,265,30,512,265,240);
+ sg.addColorStop(0,'#ffebd9');sg.addColorStop(.75,'#ffe0c4');sg.addColorStop(1,'#f2c5a2');
+ g.fillStyle=sg;g.fillRect(250,40,524,440);
+ const cx=512,cy=268;
+ // rosy blush
+ for(const s of[-1,1]){
+  const bx=cx+s*72,by=cy+32;
+  const bg=g.createRadialGradient(bx,by,4,bx,by,34);
+  bg.addColorStop(0,'rgba(255,115,130,.62)');bg.addColorStop(1,'rgba(255,115,130,0)');
+  g.fillStyle=bg;g.beginPath();g.ellipse(bx,by,36,22,0,0,Math.PI*2);g.fill();
+  g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(bx-s*7,by-4,3.5,0,Math.PI*2);g.fill();
+ }
+ // big glossy chibi anime eyes
+ for(const s of[-1,1]){
+  const ex=cx+s*46,ey=cy-4;
+  // sclera
+  g.fillStyle='#ffffff';g.beginPath();g.ellipse(ex,ey,24,29,0,0,Math.PI*2);g.fill();
+  // iris
+  const ig=g.createLinearGradient(ex,ey-24,ex,ey+24);
+  ig.addColorStop(0,'#421a09');ig.addColorStop(.55,'#7a3414');ig.addColorStop(1,'#c76a32');
+  g.fillStyle=ig;g.beginPath();g.ellipse(ex-s*2,ey+2,19,24,0,0,Math.PI*2);g.fill();
+  // pupil
+  g.fillStyle='#240d04';g.beginPath();g.ellipse(ex-s*2,ey+1,10,13,0,0,Math.PI*2);g.fill();
+  // crisp white specular highlights
+  g.fillStyle='#ffffff';
+  g.beginPath();g.ellipse(ex-s*2-7,ey-9,6.5,8,-0.2,0,Math.PI*2);g.fill();
+  g.beginPath();g.arc(ex-s*2+7,ey+10,3.2,0,Math.PI*2);g.fill();
+  // upper lash arch
+  g.strokeStyle='#3b1a0c';g.lineWidth=isGirl?7.5:6.5;g.lineCap='round';
+  g.beginPath();g.arc(ex,ey+4,26,Math.PI*1.12,Math.PI*1.88);g.stroke();
+  if(isGirl){
+   g.lineWidth=5;g.beginPath();g.moveTo(ex+s*22,ey-12);g.lineTo(ex+s*31,ey-18);g.stroke();
+  }
+  // expressive eyebrows
+  g.strokeStyle='#633219';g.lineWidth=isGirl?5:6.5;
+  g.beginPath();g.arc(ex,ey-18,28,Math.PI*1.25,Math.PI*1.75);g.stroke();
+ }
+ // cute little nose shadow
+ g.fillStyle='#e5ae8a';g.beginPath();g.ellipse(cx,cy+22,4.5,3,0,0,Math.PI*2);g.fill();
+ // sweet happy smile
+ g.strokeStyle='#9c4a3b';g.lineWidth=4.5;g.lineCap='round';
+ if(isGirl){
+  g.beginPath();g.arc(cx,cy+30,19,Math.PI*.18,Math.PI*.82);g.stroke();
+ }else{
+  g.fillStyle='#ffffff';g.beginPath();g.arc(cx,cy+31,18,Math.PI*.12,Math.PI*.88);g.closePath();g.fill();g.stroke();
+ }
+ const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+
+// Cozy cleared snowy patio under bench
+const patio=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.85,.08,32),W(0xdbe6ff,{roughness:.85}));
+patio.position.set(0,.02,0);patio.receiveShadow=true;C.add(patio);
+const rim=new THREE.Mesh(new THREE.TorusGeometry(2.65,.11,10,36),W(0xffffff,{roughness:.95}));
+rim.rotation.x=Math.PI/2;rim.position.y=.05;C.add(rim);
+
+// Cute snowy wooden park bench (centered on girl at x = -0.82)
+const bench=new THREE.Group();bench.position.set(-.88,0,0);C.add(bench);
+const wood=0x8d572a,iron=0x23252c;
+for(let i=0;i<4;i++)M(bench,new THREE.BoxGeometry(.16,.055,2.25),wood,-.26+i*.175,.56,0);
+for(let i=0;i<3;i++){const b=M(bench,new THREE.BoxGeometry(.055,.2,2.25),wood,-.44,.86+i*.25,0);b.rotation.z=.14}
+for(const z of[-1.0,1.0]){
+ M(bench,new THREE.BoxGeometry(.075,.56,.075),iron,.34,.28,z);
+ M(bench,new THREE.BoxGeometry(.075,.56,.075),iron,-.34,.28,z);
+ M(bench,new THREE.BoxGeometry(.76,.06,.075),iron,0,.53,z);
+ M(bench,new THREE.BoxGeometry(.065,1.02,.075),iron,-.44,1.05,z).rotation.z=.14;
+ // cute curved armrest
+ const arm=M(bench,new THREE.BoxGeometry(.65,.055,.08),wood,-.05,.86,z);arm.rotation.z=0;
+ M(bench,new THREE.BoxGeometry(.06,.3,.06),iron,.24,.7,z);
+}
+// snow pillow on top rail
+M(bench,new THREE.CapsuleGeometry(.055,2.22,6,12),0xffffff,-.50,1.52,0).rotation.x=Math.PI/2;
+// tiny sparkling fairy lights along bench back
+for(let i=0;i<9;i++){
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:[0xffe082,0xff8fa3,0xffffff][i%3],blending:THREE.AdditiveBlending,depthWrite:false}));
+ s.scale.setScalar(.26);s.position.set(-.45,1.48,-.96+i*.24);bench.add(s);
+}
+// small vintage lamp post beside the bench for warm romantic glow
+const lp=new THREE.Group();lp.position.set(-1.55,0,-1.2);C.add(lp);
+M(lp,new THREE.CylinderGeometry(.045,.07,2.85,10),iron,0,1.42,0);
+M(lp,new THREE.CylinderGeometry(.18,.22,.1,10),iron,0,.05,0);
+M(lp,new THREE.BoxGeometry(.3,.38,.3),0xffe29a,0,3.02,0).material=new THREE.MeshBasicMaterial({color:0xffe4a0});
+M(lp,new THREE.ConeGeometry(.28,.22,4),iron,0,3.3,0).rotation.y=Math.PI/4;
+const lpGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:0xffca70,blending:THREE.AdditiveBlending,depthWrite:false}));
+lpGlow.scale.setScalar(2.4);lpGlow.position.set(0,3.02,0);lp.add(lpGlow);
+
+// Open red velvet ring box sitting on the bench beside her
+const rbx=new THREE.Group();rbx.position.set(-.72,.63,-.62);rbx.rotation.y=.4;C.add(rbx);
+M(rbx,new THREE.BoxGeometry(.16,.09,.16),0x8e0f24,0,.045,0);
+const rlid=M(rbx,new THREE.BoxGeometry(.16,.03,.16),0x8e0f24,-.06,.14,0);rlid.rotation.z=-1.1;
+const gring=new THREE.Mesh(new THREE.TorusGeometry(.038,.009,8,16),new THREE.MeshBasicMaterial({color:0xffe47a}));
+gring.position.set(0,.12,0);rbx.add(gring);
+const rgl=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:0xfff2b2,blending:THREE.AdditiveBlending,depthWrite:false}));
+rgl.scale.setScalar(.55);rgl.position.set(0,.13,0);rbx.add(rgl);
+
+// ---- Detailed 3D Red Rose (like the reference image!) ----
+function makeBigRose(){
+ const R=new THREE.Group();
+ // curved green stem
+ const sc=new THREE.CatmullRomCurve3([V(0,0,0),V(.06,.24,.02),V(.02,.52,-.01),V(.08,.78,0)]);
+ R.add(new THREE.Mesh(new THREE.TubeGeometry(sc,16,.024,8),Ws(0x2e7d32)));
+ // 3 sculpted green leaves
+ [[.05,.32,.02,0.7,0.4,0.6],[.03,.46,-.01,-0.8,-0.3,-0.7],[.05,.24,-.02,0.5,-1.2,0.5]].forEach(([x,y,z,rx,ry,rz])=>{
+  const lf=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),Ws(0x388e3c));
+  lf.scale.set(.18,.025,.09);lf.position.set(x,y,z);lf.rotation.set(rx,ry,rz);R.add(lf);
+ });
+ // rose head at top of stem
+ const bloom=new THREE.Group();bloom.position.set(.09,.82,0);bloom.rotation.z=-.25;R.add(bloom);
+ // calyx
+ const cal=new THREE.Mesh(new THREE.ConeGeometry(.12,.14,8),Ws(0x2e7d32));cal.rotation.x=Math.PI;cal.position.y=-.06;bloom.add(cal);
+ // tight crimson center spiral
+ const bud=new THREE.Mesh(new THREE.SphereGeometry(.1,16,12),Ws(0xb71c1c,{roughness:.5}));bud.scale.set(1,1.25,1);bud.position.y=.06;bloom.add(bud);
+ // inner + outer layered curved petals
+ const layers=[[5,.11,.07,.45,0xd32f2f,.12],[7,.17,.05,.72,0xe53935,.15],[8,.21,.02,.98,0xf44336,.16]];
+ layers.forEach(([cnt,rad,py,tilt,col,sz],li)=>{
+  for(let i=0;i<cnt;i++){
+   const a=(i/cnt)*Math.PI*2+li*.5;
+   const pg=new THREE.Group();pg.rotation.y=a;bloom.add(pg);
+   const p=new THREE.Mesh(new THREE.SphereGeometry(sz,14,10,0,Math.PI*2,0,Math.PI*.65),Ws(col,{roughness:.48,side:THREE.DoubleSide}));
+   p.scale.set(1.15,1.25,.55);p.position.set(rad,py,0);p.rotation.z=-tilt;pg.add(p);
+  }
+ });
+ return R;
+}
+
+// ---- CHIBI GIRL (sitting on bench, white top + blue pleated skirt + wavy brown hair) ----
+const G=new THREE.Group();G.position.set(-.82,0,.08);C.add(G);
+// pleated blue skirt (flared with subtle pleats)
+const skGeo=new THREE.CylinderGeometry(.21,.44,.36,24,1);
+{const ps=skGeo.attributes.position;for(let k=0;k<ps.count;k++){const x=ps.getX(k),y=ps.getY(k),z=ps.getZ(k),a=Math.atan2(z,x);if(y<0){const f=1+.08*Math.sin(a*12);ps.setX(k,x*f);ps.setZ(k,z*f)}}skGeo.computeVertexNormals()}
+const skMesh=new THREE.Mesh(skGeo,Ws(SKIRT));skMesh.position.set(.12,.72,0);G.add(skMesh);
+// cute chibi legs seated on bench
+for(const z of[-.14,.14]){
+ limb(G,V(.05,.62,z),V(.44,.58,z),.095,SK,true);
+ limb(G,V(.45,.56,z),V(.48,.16,z),.075,SK,true);
+ // cute white-pink sneakers
+ ell(G,0xfff5f8,.55,.11,z,.17,.085,.105);
+ ell(G,0xf2c6d4,.56,.07,z,.175,.035,.11);
+}
+// white t-shirt torso (A-line cute chibi shirt)
+const gTorso=new THREE.Mesh(new THREE.CylinderGeometry(.17,.26,.48,20),Ws(WHITE));
+gTorso.position.set(.05,1.06,0);G.add(gTorso);
+// subtle neckline collar
+const gCollar=new THREE.Mesh(new THREE.TorusGeometry(.11,.028,8,18),Ws(0xebeef5));
+gCollar.rotation.x=Math.PI/2;gCollar.position.set(.06,1.29,0);G.add(gCollar);
+// neck
+limb(G,V(.05,1.26,0),V(.06,1.4,0),.055,SK,true);
+
+// Chibi Girl Head (large cute rounded head with painted glossy anime face!)
+const gh=new THREE.Group();gh.position.set(.08,1.76,0);G.add(gh);
+const gHeadM=new THREE.Mesh(new THREE.SphereGeometry(.42,32,24),new THREE.MeshStandardMaterial({map:makeFaceTex(true),roughness:.5,metalness:.02}));
+gHeadM.scale.set(.96,.98,1.03);gh.add(gHeadM);
+// cute ears
+for(const z of[-1,1])ell(gh,SK,-.02,-.03,z*.42,.06,.085,.055,true);
+// lush wavy flowing brown hair
+ell(gh,HAIRG,-.07,.06,0,.45,.43,.47);                          // main voluminous hair crown
+ell(gh,HAIRG,.04,.30,.16,.28,.17,.26);                         // left wavy top bang
+ell(gh,HAIRG,.04,.29,-.16,.28,.17,.26);                        // right wavy top bang
+ell(gh,HAIRG,.17,.29,.22,.19,.13,.17);                         // cute front swoop
+ell(gh,HAIRG,.15,.26,-.24,.20,.14,.17);                        // side bang sweep
+for(const z of[-1,1]){                                         // side locks framing face
+ limb(gh,V(.06,.12,z*.38),V(-.04,-.36,z*.34),.12,HAIRG);
+ ell(gh,HAIRG,-.08,-.40,z*.34,.15,.16,.15);
+}
+// flowing wavy curls behind head & shoulders
+const gBackHair=new THREE.Group();gh.add(gBackHair);
+[[-.26,-.12,0,.38,.36,.42],[-.34,-.42,0,.36,.34,.44],[-.38,-.66,.22,.24,.24,.24],[-.38,-.66,-.22,.24,.24,.24],[-.34,-.72,0,.28,.26,.30],[-.28,-.45,.34,.22,.24,.22],[-.28,-.45,-.34,.22,.24,.22]].forEach(([x,y,z,sx,sy,sz])=>ell(gBackHair,HAIRG,x,y,z,sx,sy,sz));
+
+// Girl's arms reaching happily out toward the rose!
+const gArms=new THREE.Group();G.add(gArms);
+for(const z of[-1,1]){
+ // white short sleeve puff
+ ell(gArms,WHITE,.06,1.18,z*.25,.12,.11,.11);
+ limb(gArms,V(.1,1.16,z*.26),V(.36,1.06,z*.24),.058,SK,true);
+ limb(gArms,V(.36,1.06,z*.24),V(.60,1.16,z*.13),.05,SK,true);
+ ell(gArms,SK,.65,1.18,z*.11,.068,.062,.062,true);             // cute chibi hand
+}
+
+// ---- CHIBI BOY (white hoodie over navy shirt + blue jeans + fluffy brown hair, kneeling & offering big rose!) ----
+const B=new THREE.Group();B.position.set(.95,0,.08);B.rotation.y=Math.PI;C.add(B);
+// kneeling blue jeans legs (clean proposal pose!)
+// right leg bent forward
+limb(B,V(0,.56,.15),V(.36,.52,.15),.105,JEANS);
+limb(B,V(.37,.52,.15),V(.38,.12,.15),.09,JEANS);
+ell(B,0x25324f,.46,.08,.15,.17,.085,.105);ell(B,WHITE,.47,.045,.15,.175,.035,.11);
+// left leg kneeling on snow
+limb(B,V(0,.54,-.15),V(.14,.14,-.15),.105,JEANS);
+limb(B,V(.14,.14,-.15),V(-.28,.11,-.15),.09,JEANS);
+ell(B,0x25324f,-.36,.10,-.15,.15,.085,.10);ell(B,WHITE,-.36,.06,-.15,.155,.035,.105);
+
+// Upper body group (for gentle loving lean animation)
+const U=new THREE.Group();U.position.set(0,.56,0);B.add(U);
+// belt with silver buckle
+M(U,new THREE.CylinderGeometry(.225,.23,.07,20),0x2b2d36,0,.04,0);
+M(U,new THREE.BoxGeometry(.05,.08,.10),0xdce4f0,.22,.04,0);
+// dark navy inner shirt
+M(U,new THREE.CylinderGeometry(.19,.22,.54,20),NAVY,.02,.32,0);
+// open white hoodie jacket (left & right front panels + back + folded hood!)
+const hjGeo=new THREE.CylinderGeometry(.225,.25,.56,22,1,false,Math.PI*.18,Math.PI*1.64);
+const hj=new THREE.Mesh(hjGeo,Ws(WHITE));hj.position.set(0,.33,0);hj.rotation.y=Math.PI/2;U.add(hj);
+// jacket bottom white rib hem + lapels
+for(const z of[-1,1]){
+ const lap=M(U,new THREE.BoxGeometry(.09,.52,.09),WHITE,.18,.33,z*.13);lap.rotation.z=-.05;
+}
+// folded white hood behind neck
+ell(U,0xf2eee9,-.17,.58,0,.17,.12,.22);
+// neck
+limb(U,V(.03,.58,0),V(.05,.72,0),.055,SK,true);
+
+// Chibi Boy Head (large cute rounded head with painted glossy anime face!)
+const bh=new THREE.Group();bh.position.set(.07,1.08,0);U.add(bh);
+const bHeadM=new THREE.Mesh(new THREE.SphereGeometry(.43,32,24),new THREE.MeshStandardMaterial({map:makeFaceTex(false),roughness:.5,metalness:.02}));
+bHeadM.scale.set(.97,.98,1.02);bh.add(bHeadM);
+for(const z of[-1,1])ell(bh,SK,-.02,-.03,z*.43,.065,.088,.058,true);
+// fluffy chestnut-brown hair with signature front cowlick tuft (just like reference image!)
+ell(bh,HAIRB,-.06,.09,0,.46,.42,.47);                          // full round back & top
+ell(bh,HAIRB,.02,.29,0,.42,.26,.44);                           // voluminous crown
+ell(bh,HAIRB,.18,.32,.15,.21,.14,.19);                         // front swept bang
+ell(bh,HAIRB,.15,.30,-.16,.21,.14,.19);
+// signature cute upturned spiky hair tuft on top-front!
+const tuft1=new THREE.Mesh(new THREE.ConeGeometry(.17,.42,12),Ws(HAIRB));
+tuft1.position.set(.26,.46,0);tuft1.rotation.z=-.88;bh.add(tuft1);
+const tuft2=new THREE.Mesh(new THREE.ConeGeometry(.12,.30,10),Ws(HAIR_DK));
+tuft2.position.set(.12,.50,.12);tuft2.rotation.z=-.65;tuft2.rotation.x=.2;bh.add(tuft2);
+for(const z of[-1,1])ell(bh,HAIRB,.02,.04,z*.41,.10,.16,.09);  // cute sideburns
+
+// Boy's arms in white hoodie sleeves holding out the BIG 3D Red Rose with both hands!
+for(const z of[-1,1]){
+ ell(U,WHITE,.02,.52,z*.26,.115,.11,.11);                      // hoodie shoulder
+ limb(U,V(.02,.50,z*.27),V(.28,.36,z*.24),.078,WHITE);         // upper sleeve
+ limb(U,V(.28,.36,z*.24),V(.55,.43,z*.09),.068,WHITE);         // forearm sleeve
+ ell(U,SK,.61,.45,z*.07,.068,.062,.062,true);                  // cute hand holding stem
+}
+// Big gorgeous sculpted red rose held forward toward her!
+const rose=makeBigRose();
+rose.position.set(.56,.26,0);rose.rotation.z=-.38;rose.scale.setScalar(.95);
+U.add(rose);
+
+// Small cute floating name tags above their heads: "Yến" & "Phúc"
+function makeNameTag(txt,borderCol,textCol){
+ const cv=document.createElement('canvas');cv.width=320;cv.height=110;const g=cv.getContext('2d');
+ g.fillStyle='rgba(15,12,28,.55)';g.strokeStyle=borderCol;g.lineWidth=4;
+ g.beginPath();if(g.roundRect)g.roundRect(24,18,272,74,37);else g.rect(24,18,272,74);g.fill();g.stroke();
+ g.font='800 50px "Be Vietnam Pro","Segoe UI",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';
+ g.shadowColor=borderCol;g.shadowBlur=14;g.fillStyle=textCol;g.fillText(txt,160,57);
+ const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));
+ s.scale.set(1.05,.36,1);return s;
+}
+const tagYen=makeNameTag('Yến','#ff8fb1','#ffe4ec');tagYen.position.set(-.74,2.52,.08);C.add(tagYen);
+const tagPhuc=makeNameTag('Phúc','#82caff','#e6f5ff');tagPhuc.position.set(.88,2.52,.08);C.add(tagPhuc);
+
+// Floating glowing pink hearts rising between them
+const hcv=document.createElement('canvas');hcv.width=hcv.height=64;
+{const g=hcv.getContext('2d');g.fillStyle='#fff';g.beginPath();g.moveTo(32,56);g.bezierCurveTo(-8,30,10,2,32,20);g.bezierCurveTo(54,2,72,30,32,56);g.fill()}
+const hT=new THREE.CanvasTexture(hcv),hearts=[];
+for(let i=0;i<11;i++){
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:hT,color:[0xff4d6d,0xff8fa3,0xff2a55,0xffb3c1][i%4],transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+ s.userData.o=i/11;C.add(s);hearts.push(s);
+}
+// Warm romantic lighting illuminating their chibi faces & rose clearly at night
+const cl=new THREE.PointLight(0xffe1b5,12,11);cl.position.set(.1,2.9,2.1);C.add(cl);
+const cl2=new THREE.PointLight(0xffb5c8,4,6);cl2.position.set(0,1.4,.9);C.add(cl2);
+
+// Place in cleared foreground-left romantic plaza, nicely visible next to big tree!
+C.position.set(CP.x,0,CP.z);C.rotation.y=.22;C.scale.setScalar(1.22);scene.add(C);
+C.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+anims.push(t=>{
+ U.rotation.z=-.05+Math.sin(t*1.4)*.03;
+ bh.rotation.z=Math.sin(t*1.6)*.05;bh.rotation.y=.18+Math.sin(t*.9)*.08;
+ gh.rotation.z=Math.sin(t*1.3)*.06-.03;gh.rotation.y=-.20+Math.sin(t*.8)*.08;
+ gArms.position.y=Math.sin(t*2.4)*.018;
+ rose.rotation.z=-.38+Math.sin(t*2.2)*.04;
+ gring.rotation.y=t*2.2;rgl.scale.setScalar(.5+Math.sin(t*5)*.14);
+ tagYen.position.y=2.52+Math.sin(t*2.1)*.04;tagPhuc.position.y=2.52+Math.sin(t*2.1+1.2)*.04;
+ hearts.forEach(h=>{const u=(t*.22+h.userData.o)%1;h.position.set(.05+Math.sin(u*8+h.userData.o*6)*.35,1.8+u*2.4,Math.sin(u*6+h.userData.o*9)*.35);h.material.opacity=Math.sin(u*Math.PI)*.92;h.scale.setScalar(.18+u*.22)});
+});
+})();
 // Interaction
 let burst=0;const ray=new THREE.Raycaster(),m=new THREE.Vector2();let down=null;
 r.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
@@ -374,8 +692,9 @@ function loop(){
  ctl.update();composer.render();
 }
 loop();
-addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight)});
+addEventListener('resize',()=>{cam.fov=innerHeight>innerWidth?62:55;cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight)});
 </script></body></html>
+
 
 
 
