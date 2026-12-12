@@ -38,7 +38,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import * as SU from 'three/addons/utils/SkeletonUtils.js';
 const LOW=/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)||Math.min(innerWidth,innerHeight)<600;
 const PORTRAIT=innerHeight>innerWidth;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1433);scene.fog=new THREE.FogExp2(0x0b1433,0.011);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1433);scene.fog=new THREE.FogExp2(0x0b1433,0.0092);
 const cam=new THREE.PerspectiveCamera(PORTRAIT?62:55,innerWidth/innerHeight,.1,200);
 if(PORTRAIT){cam.position.set(-2.2,8.5,31)}else{cam.position.set(0,7,22)}
 const r=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});r.setSize(innerWidth,innerHeight);r.setPixelRatio(Math.min(devicePixelRatio,LOW?1.75:2));
@@ -46,11 +46,11 @@ document.body.appendChild(r.domElement);
 r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.18;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
 const composer=new EffectComposer(r);composer.addPass(new RenderPass(scene,cam));
 const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),LOW?.65:.75,.55,.86);composer.addPass(bloom);composer.addPass(new OutputPass());
-const ctl=new OrbitControls(cam,r.domElement);ctl.target.set(PORTRAIT?-.8:0,PORTRAIT?5.6:6.5,0);ctl.enableDamping=true;ctl.autoRotate=true;ctl.autoRotateSpeed=1.0;ctl.maxPolarAngle=Math.PI*.49;ctl.maxDistance=48;ctl.minDistance=7;
+const ctl=new OrbitControls(cam,r.domElement);ctl.target.set(PORTRAIT?-.8:0,PORTRAIT?5.6:6.5,0);ctl.enableDamping=true;ctl.autoRotate=true;ctl.autoRotateSpeed=1.0;ctl.maxPolarAngle=Math.PI*.49;ctl.maxDistance=62;ctl.minDistance=7;
 if(LOW)document.getElementById('hint').textContent='Vuốt để xoay • Chạm vào cây thông hoặc hộp quà để mở lời chúc 🎁';
 scene.add(new THREE.HemisphereLight(0x6f8fd0,0x1a2338,.75));
 const moonL=new THREE.DirectionalLight(0xaec4ff,1.6);moonL.position.set(-25,38,18);moonL.castShadow=true;
-moonL.shadow.mapSize.set(LOW?1024:2048,LOW?1024:2048);Object.assign(moonL.shadow.camera,{left:-32,right:32,top:32,bottom:-32,near:1,far:120});moonL.shadow.bias=-.0005;moonL.shadow.normalBias=.05;scene.add(moonL);
+moonL.shadow.mapSize.set(LOW?1024:2048,LOW?1024:2048);Object.assign(moonL.shadow.camera,{left:-38,right:38,top:38,bottom:-38,near:1,far:130});moonL.shadow.bias=-.0005;moonL.shadow.normalBias=.05;scene.add(moonL);
 const pl=new THREE.PointLight(0xffc062,60,40);pl.position.set(0,7,4);scene.add(pl);
 
 function tex(draw){const c=document.createElement('canvas');c.width=c.height=64;draw(c.getContext('2d'));return new THREE.CanvasTexture(c)}
@@ -131,12 +131,12 @@ const gcols=[0xd32f2f,0x1565c0,0x2e7d32,0x8e24aa,0xf9a825];
 const snowBump=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=512;const g=cv.getContext('2d');g.fillStyle='#808080';g.fillRect(0,0,512,512);
  for(let i=0;i<5000;i++){const x=Math.random()*512,y=Math.random()*512,r=2+Math.random()*14,v=100+Math.random()*60|0;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${v},${v},${v},.35)`);gr.addColorStop(1,'rgba(128,128,128,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
  const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(10,10);return t})();
-const ground=new THREE.Mesh(new THREE.CircleGeometry(40,48),new THREE.MeshStandardMaterial({color:0xe6eeff,roughness:.92,bumpMap:snowBump,bumpScale:2.2}));
+const ground=new THREE.Mesh(new THREE.CircleGeometry(54,64),new THREE.MeshStandardMaterial({color:0xe6eeff,roughness:.92,bumpMap:snowBump,bumpScale:2.2}));
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
 // Snow
 const SN=LOW?2000:2500,sp=new Float32Array(SN*3);
-for(let i=0;i<SN;i++){sp.set([(Math.random()-.5)*50,Math.random()*30,(Math.random()-.5)*50],i*3)}
+for(let i=0;i<SN;i++){sp.set([(Math.random()-.5)*70,Math.random()*32,(Math.random()-.5)*70],i*3)}
 const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
 const snow=new THREE.Points(sg,new THREE.PointsMaterial({size:.25,map:dot,color:0xffffff,transparent:true,depthWrite:false}));scene.add(snow);
 
@@ -152,28 +152,62 @@ const glow=(x,y,z,col,sz)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({m
 const moon=new THREE.Mesh(new THREE.SphereGeometry(4,32,32),new THREE.MeshBasicMaterial({color:0xfff6d5,fog:false}));moon.position.set(-38,32,-70);scene.add(moon);
 glow(-38,32,-70,0xfff0b0,30).material.fog=false;
 // hills
-for(const [x,z,s] of [[-30,-30,14],[10,-40,18],[40,-25,13],[-5,-45,10]]){const h=new THREE.Mesh(new THREE.SphereGeometry(s,24,16,0,Math.PI*2,0,Math.PI/2),W(0xeef4ff));h.position.set(x,0,z);h.scale.y=.45;scene.add(h)}
-// keep-out zone helper so trees never overlap couple, tents, sled, cabin, snowmen
+const HILLS=[[-36,-34,15],[12,-46,19],[44,-26,15],[-8,-48,13],[38,24,12],[-40,18,13]];
+for(const [x,z,s] of HILLS){const h=new THREE.Mesh(new THREE.SphereGeometry(s,24,16,0,Math.PI*2,0,Math.PI/2),W(0xeef4ff));h.position.set(x,0,z);h.scale.y=.45;scene.add(h)}
+// keep-out zone helper so trees never overlap couple, garden, tents, sled, train, village cottages, Ferris wheel, snowmen, hills
 const CP={x:-6.4,z:5.2};
+const GARDEN={x:-1.0,z:13.6};
+const TRAIN_R=17.4;
+const COTTAGES=[[-19.5,-14.0,.68,0x7d4c29,0x5a321a],[-7.2,-23.0,.26,0x8b462a,0x5c2a18],[6.5,-23.5,-.26,0x6e472b,0x492c19],[-23.2,4.5,1.42,0x8c5630,0x5a351c],[23.2,4.0,-1.65,0x76482b,0x4e2d1a]];
+const FERRIS={x:18.2,z:-14.8,ry:-.58};
+const TENTS=[[-11.2,9.6,0xe53935,.5],[11.8,-8.5,0x1e88e5,3.6],[-13.0,-3.5,0x8e24aa,1.4],[12.0,8.0,0xfb8c00,-.8]];
 const placedTrees=[];
-function isClear(x,z,minTreeDist=2.3){
- if(Math.hypot(x-CP.x,z-CP.z)<4.8)return false;
+function isClear(x,z,minTreeDist=2.2){
+ const r=Math.hypot(x,z);
+ if(r>TRAIN_R-1.8&&r<TRAIN_R+3.3)return false; // train track + outer village walking/horse lane
+ if(Math.hypot(x-CP.x,z-CP.z)<4.6)return false;
+ if(x>GARDEN.x-3.9&&x<GARDEN.x+3.9&&z>GARDEN.z-2.5&&z<GARDEN.z+2.5)return false;
  if(Math.abs(z-9.5)<3.1&&Math.abs(x)<10.5)return false;
- if(Math.hypot(x-7,z-5)<2.6||Math.hypot(x+10.8,z-2.2)<2.6)return false;
- if(Math.hypot(x+16,z+12)<5.5||Math.hypot(x-13,z-6)<3.2)return false;
- for(const [tx,tz] of [[-12,11],[13,-10],[-14,-4],[15,10]])if(Math.hypot(x-tx,z-tz)<4.2)return false;
- for(const [lx,lz] of [[11,7],[-11,7],[12,-6],[-12,-6]])if(Math.hypot(x-lx,z-lz)<2.2)return false;
+ if(Math.hypot(x-7,z-5)<2.5||Math.hypot(x+10.8,z-2.2)<2.5)return false;
+ if(Math.hypot(x-10.8,z+3.2)<2.7||Math.hypot(x-7.5,z-13.6)<3.1)return false;
+ if(Math.hypot(x-FERRIS.x,z-FERRIS.z)<6.2)return false;
+ for(const [cx,cz] of COTTAGES)if(Math.hypot(x-cx,z-cz)<4.1)return false;
+ for(const [tx,tz] of TENTS)if(Math.hypot(x-tx,z-tz)<3.3)return false;
+ for(const [lx,lz] of [[11,7],[-11,7],[11.5,-6],[-11.5,-6]])if(Math.hypot(x-lx,z-lz)<2.0)return false;
+ for(const [hx,hz,hs] of HILLS)if(Math.hypot(x-hx,z-hz)<hs*.94)return false;
  for(const [px,pz] of placedTrees)if(Math.hypot(x-px,z-pz)<minTreeDist)return false;
  return true;
 }
-// snowy pines forest
-function pine(x,z,s){const g=new THREE.Group();
- {const tk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.3,1,8),W(0x4a2e18));tk.position.y=.5;g.add(tk)}
- for(let i=0;i<4;i++){const R=(1.7-i*.35)*s,m=new THREE.Mesh(new THREE.ConeGeometry(R,1.6*s,10),W(0x1a5a34,{flatShading:true}));m.position.y=1+i*1.0*s+.7*s;g.add(m);
-  const cap=new THREE.Mesh(new THREE.ConeGeometry(R*.62,.8*s,10),W(0xffffff));cap.position.y=m.position.y+.55*s;g.add(cap)}
- g.position.set(x,0,z);scene.add(g)}
-for(let i=0,tries=0;i<(LOW?36:46)&&tries<400;tries++){const a=Math.random()*Math.PI*2,r=15+Math.random()*15,px=Math.cos(a)*r,pz=Math.sin(a)*r-2;
- if(isClear(px,pz,2.6)){pine(px,pz,.8+Math.random()*.9);placedTrees.push([px,pz]);i++}}
+// Lush instanced snowy pine forest (165 trees in only 9 draw calls -> dense & smooth!)
+{
+ const pineSpots=[];
+ const maxPines=LOW?120:170;
+ for(let i=0,tries=0;i<maxPines&&tries<2600;tries++){
+  const a=Math.random()*Math.PI*2;
+  // denser closer to the village (21..32) + filling out to 45 around hills
+  const r=i<maxPines*.62?20.9+Math.random()*11.5:28+Math.random()*16.5;
+  const px=Math.cos(a)*r,pz=Math.sin(a)*r;
+  if(isClear(px,pz,2.2)){pineSpots.push([px,pz,.82+Math.random()*1.05,Math.random()*6.28]);placedTrees.push([px,pz]);i++}
+ }
+ const cnt=pineSpots.length,dm=new THREE.Object3D();
+ const trunkIM=new THREE.InstancedMesh(new THREE.CylinderGeometry(.2,.3,1,8),W(0x4a2e18),cnt);
+ const folIM=[],capIM=[];
+ const folMat=W(0x1a5a34,{flatShading:true}),capMat=W(0xffffff);
+ for(let k=0;k<4;k++){
+  const R=1.7-k*.35;
+  folIM.push(new THREE.InstancedMesh(new THREE.ConeGeometry(R,1.6,10),folMat,cnt));
+  capIM.push(new THREE.InstancedMesh(new THREE.ConeGeometry(R*.62,.8,10),capMat,cnt));
+ }
+ pineSpots.forEach(([px,pz,s,ry],idx)=>{
+  dm.rotation.set(0,ry,0);dm.scale.set(s,s,s);
+  dm.position.set(px,.5*s,pz);dm.updateMatrix();trunkIM.setMatrixAt(idx,dm.matrix);
+  for(let k=0;k<4;k++){
+   dm.position.set(px,(1.7+k*1.0)*s,pz);dm.updateMatrix();folIM[k].setMatrixAt(idx,dm.matrix);
+   dm.position.set(px,(2.25+k*1.0)*s,pz);dm.updateMatrix();capIM[k].setMatrixAt(idx,dm.matrix);
+  }
+ });
+ [trunkIM,...folIM,...capIM].forEach(im=>{im.castShadow=true;im.receiveShadow=true;scene.add(im)});
+}
 // snowmen
 function snowman(x,z,ry){const g=new THREE.Group(),wm=W(0xffffff);
  [[.9,.9],[.65,2.0],[.45,2.9]].forEach(([r,y])=>{const b=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),wm);b.position.y=y;g.add(b)});
@@ -197,16 +231,8 @@ function lamp(x,z){const g=new THREE.Group();
  const p=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,3.4,8),W(0x222222));p.position.y=1.7;g.add(p);
  const b=new THREE.Mesh(new THREE.SphereGeometry(.28,16,16),new THREE.MeshBasicMaterial({color:0xffe082}));b.position.y=3.5;g.add(b);
  g.position.set(x,0,z);scene.add(g);glow(x,3.5,z,0xffc860,3.2);const l=new THREE.PointLight(0xffc860,8,9);l.position.set(x,3.5,z);scene.add(l)}
-[[11,7],[-11,7],[12,-6],[-12,-6]].forEach(([x,z])=>lamp(x,z));
-// cabin
-(function(){const g=new THREE.Group();
- {const bx=new THREE.Mesh(new THREE.BoxGeometry(5,3,4),W(0x7a4a26));bx.position.y=1.5;g.add(bx)}
- const rf=new THREE.Mesh(new THREE.ConeGeometry(3.9,2,4),W(0xffffff));rf.rotation.y=Math.PI/4;rf.position.y=4;g.add(rf);
- const wm=new THREE.MeshBasicMaterial({color:0xffcf5a});
- for(const x of[-1.4,1.4]){const w=new THREE.Mesh(new THREE.PlaneGeometry(.9,.9),wm);w.position.set(x,1.7,2.01);g.add(w)}
- const d=new THREE.Mesh(new THREE.PlaneGeometry(.9,1.6),W(0x3e1f0d));d.position.set(0,.8,2.01);g.add(d);
- const ch=new THREE.Mesh(new THREE.BoxGeometry(.6,1.4,.6),W(0x6b3a1e));ch.position.set(1.4,4.6,0);g.add(ch);
- g.position.set(-16,0,-12);g.rotation.y=.5;scene.add(g);glow(-16,2,-9.5,0xffbb44,6)})();
+[[11,7],[-11,7],[11.5,-6],[-11.5,-6]].forEach(([x,z])=>lamp(x,z));
+// (village cottages with smoking chimneys added below)
 // fence + wreath-less fairy lights string
 for(let i=-6;i<=6;i++){const f=new THREE.Mesh(new THREE.BoxGeometry(.18,1,.18),W(0xb98a5a));f.position.set(i*1.6,.5,-9);scene.add(f)}
 const rail=new THREE.Mesh(new THREE.BoxGeometry(20,.12,.12),W(0xb98a5a));rail.position.set(0,.8,-9);scene.add(rail);
@@ -218,7 +244,7 @@ const sparks=[];for(let i=0;i<60;i++){const s=glow((Math.random()-.5)*36,Math.ra
  const b=new THREE.Mesh(new THREE.BoxGeometry(2.4,.7,1.2),W(0xc62828));b.position.y=.7;g.add(b);
  for(const z of[-.5,.5]){const r=new THREE.Mesh(new THREE.BoxGeometry(2.8,.1,.1),W(0xffd54f));r.position.set(0,.2,z);g.add(r)}
  const sk=new THREE.Mesh(new THREE.SphereGeometry(.6,12,12),W(0x2e7d32));sk.position.set(-.3,1.3,0);g.add(sk);
- g.position.set(13,0,6);g.rotation.y=-.9;scene.add(g)})();
+ g.position.set(10.8,0,-3.2);g.rotation.y=-1.2;scene.add(g)})();
 const bgm=document.getElementById('bgm'),mus=document.getElementById('mus');let want=true;
 const st=document.getElementById('start');
 function playM(){if(!want)return;bgm.play().then(()=>st.style.display='none').catch(()=>{st.style.display='flex'})}
@@ -235,8 +261,8 @@ function miniTree(x,z,s){const g=new THREE.Group();
  for(let i=0;i<8;i++){const a=i*2.4,y=.8+(i%3)*.5,r=.8-(i%3)*.25;M(g,SP,[0xff1744,0xffd600,0x40c4ff][i%3],Math.cos(a)*r,y,Math.sin(a)*r,.07,.07,.07)}
  const st=new THREE.Sprite(new THREE.SpriteMaterial({map:starT,color:0xffe066,blending:THREE.AdditiveBlending}));st.scale.setScalar(.5);st.position.y=2.55;g.add(st);
  g.scale.setScalar(s);g.position.set(x,0,z);scene.add(g)}
-for(let i=0,tries=0;i<(LOW?16:20)&&tries<300;tries++){const a=Math.random()*6.28,r=8.2+Math.random()*6.8,tx=Math.cos(a)*r,tz=Math.sin(a)*r;
- if(isClear(tx,tz,2.8)){miniTree(tx,tz,1+Math.random()*.7);placedTrees.push([tx,tz]);i++}}
+for(let i=0,tries=0;i<(LOW?20:26)&&tries<450;tries++){const a=Math.random()*6.28,r=6.2+Math.random()*8.4,tx=Math.cos(a)*r,tz=Math.sin(a)*r;
+ if(isClear(tx,tz,2.2)){miniTree(tx,tz,.95+Math.random()*.7);placedTrees.push([tx,tz]);i++}}
 function tent(x,z,col,ry){const g=new THREE.Group();
  M(g,new THREE.CylinderGeometry(2,2,1.6,16),0xffffff,0,.8,0);
  for(let i=0;i<8;i+=2){const w=new THREE.Mesh(new THREE.CylinderGeometry(2.02,2.02,1.6,16,1,false,i*Math.PI/4,Math.PI/4),W(col));w.position.y=.8;g.add(w)}
@@ -244,7 +270,7 @@ function tent(x,z,col,ry){const g=new THREE.Group();
  M(g,new THREE.CylinderGeometry(.03,.03,1,6),0x888888,0,3.9,0);M(g,new THREE.BoxGeometry(.5,.3,.02),0xffd54f,.25,4.2,0);
  const door=new THREE.Mesh(new THREE.PlaneGeometry(.9,1.2),new THREE.MeshBasicMaterial({color:0xffc860}));door.position.set(0,.65,2.01);g.add(door);
  g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);glow(x+Math.sin(ry)*2.3,.8,z+Math.cos(ry)*2.3,0xffc860,3)}
-tent(-12,11,0xe53935,.5);tent(13,-10,0x1e88e5,3.6);tent(-14,-4,0x8e24aa,1.4);tent(15,10,0xfb8c00,-.8);
+TENTS.forEach(([x,z,col,ry])=>tent(x,z,col,ry));
 // Santa flying sleigh
 (function(){const g=new THREE.Group();
  M(g,new THREE.BoxGeometry(2.4,.7,1.2),0xc62828,0,.7,0);M(g,SP,0x2e7d32,-.4,1.3,0,.55,.55,.55);M(g,SP,0xe53935,-.4,1.9,0,.3,.3,.3);
@@ -328,7 +354,7 @@ const loadG=u=>gltfL.loadAsync(B+u);
  }catch(e){console.warn('fox',e)}
  try{ // horses: roam + pull sleigh
   const h=await loadG('Horse.glb');
-  [[0,0,11.5,.15],[0,0,13.5,-.12]].forEach(([cx,cz,r,sp],i)=>{const g=spawn(h,2.8,0,1);
+  [[0,0,19.8,.12],[0,0,20.8,-.10]].forEach(([cx,cz,r,sp],i)=>{const g=spawn(h,2.8,0,1);
    anims.push(t=>{const a=t*sp+i*3;g.position.set(cx+Math.cos(a)*r,0,cz+Math.sin(a)*r);g.rotation.y=sp>0?-a:-a+Math.PI})});
   if(window.sleighG)for(let i=0;i<3;i++){const g=spawn(h,2.2,0,1.3);g.rotation.y=Math.PI/2;g.position.set(3.4+i*2.6,0,0);window.sleighG.add(g);scene.remove(g);window.sleighG.add(g)}
  }catch(e){console.warn('horse',e)}
@@ -656,6 +682,533 @@ anims.push(t=>{
  gring.rotation.y=t*2.2;rgl.scale.setScalar(.5+Math.sin(t*5)*.14);
  tagYen.position.y=2.52+Math.sin(t*2.1)*.04;tagPhuc.position.y=2.52+Math.sin(t*2.1+1.2)*.04;
  hearts.forEach(h=>{const u=(t*.22+h.userData.o)%1;h.position.set(.05+Math.sin(u*8+h.userData.o*6)*.35,1.8+u*2.4,Math.sin(u*6+h.userData.o*9)*.35);h.material.opacity=Math.sin(u*Math.PI)*.92;h.scale.setScalar(.18+u*.22)});
+});
+})();
+// ===== Christmas Village: 5 Smoking Cottages, Glowing Ferris Wheel, Steam Train =====
+(function(){
+const VG=new THREE.Group();scene.add(VG);
+const winMat=new THREE.MeshBasicMaterial({color:0xffda75});
+const smokePuffs=[];
+const gableShape=new THREE.Shape();gableShape.moveTo(-2.12,0);gableShape.lineTo(2.12,0);gableShape.lineTo(0,2.1);gableShape.closePath();
+const gableGeo=new THREE.ShapeGeometry(gableShape);
+
+// Helper: warm paned cottage window
+function addWindow(parent,x,y,z,ry,w=.92,h=.92,trimCol=0x4b2a16){
+ const wg=new THREE.Group();wg.position.set(x,y,z);wg.rotation.y=ry;parent.add(wg);
+ const pane=new THREE.Mesh(new THREE.PlaneGeometry(w,h),winMat);wg.add(pane);
+ M(wg,new THREE.BoxGeometry(w+.14,.09,.1),trimCol,0,h/2+.02,.03);
+ M(wg,new THREE.BoxGeometry(w+.14,.1,.14),trimCol,0,-h/2-.02,.04);
+ M(wg,new THREE.BoxGeometry(.09,h+.12,.1),trimCol,-w/2-.02,0,.03);
+ M(wg,new THREE.BoxGeometry(.09,h+.12,.1),trimCol,w/2+.02,0,.03);
+ M(wg,new THREE.BoxGeometry(w,.055,.06),trimCol,0,0,.02);
+ M(wg,new THREE.BoxGeometry(.055,h,.06),trimCol,0,0,.02);
+ M(wg,new THREE.BoxGeometry(w+.22,.08,.18),0xffffff,0,-h/2-.09,.07); // snowy sill
+}
+
+// 1) 5 Cozy Alpine Wooden Cottages with Wreaths, Eave Lights & Smoking Chimneys
+COTTAGES.forEach(([cx,cz,ry,wallCol,trimCol],ci)=>{
+ const H=new THREE.Group();H.position.set(cx,0,cz);H.rotation.y=ry;VG.add(H);
+ // stone foundation & timber walls
+ M(H,new THREE.BoxGeometry(5.55,.36,4.55),0x6b707a,0,.18,0);
+ M(H,new THREE.BoxGeometry(5.2,3.0,4.2),wallCol,0,1.86,0);
+ for(const sx of[-2.58,2.58])for(const sz of[-2.08,2.08])M(H,new THREE.BoxGeometry(.28,3.06,.28),trimCol,sx,1.86,sz);
+ // triangular gable ends on left & right (+X / -X)
+ const gMat=W(wallCol,{side:THREE.DoubleSide});
+ for(const sx of[-2.6,2.6]){
+  const gb=new THREE.Mesh(gableGeo,gMat);gb.position.set(sx,3.35,0);gb.rotation.y=Math.PI/2;H.add(gb);
+ }
+ // pitched wood roof + thick white snow cap meeting cleanly at ridge (y=5.45, z=0)
+ const ang=.76,L=3.72,dz=(L/2)*Math.cos(ang),dy=(L/2)*Math.sin(ang);
+ for(const s of[-1,1]){
+  const rf=M(H,new THREE.BoxGeometry(5.95,.16,L),trimCol,0,5.45-dy,s*dz);rf.rotation.x=s*ang;
+  const sn=M(H,new THREE.BoxGeometry(6.05,.22,L+.06),0xf6f9ff,0,5.60-dy,s*dz);sn.rotation.x=s*ang;
+ }
+ const ridge=M(H,new THREE.CapsuleGeometry(.15,5.9,6,12),0xffffff,0,5.58,0);ridge.rotation.z=Math.PI/2;
+ // front eave fairy lights
+ const fcols=[0xffd54f,0xff5252,0x69f0ae,0x80d8ff];
+ for(let k=0;k<11;k++){
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:fcols[(k+ci)%4],blending:THREE.AdditiveBlending,depthWrite:false}));
+  sp.scale.setScalar(.42);sp.position.set(-2.65+k*.53,2.92,2.68);H.add(sp);
+ }
+ // front door + green wreath with red bow + snowy porch canopy + warm porch lamp
+ M(H,new THREE.BoxGeometry(1.06,1.92,.14),trimCol,0,1.26,2.11);
+ M(H,new THREE.BoxGeometry(.88,1.76,.16),0x3c1e0e,0,1.24,2.12);
+ M(H,SP,0xffd54f,.30,1.18,2.22,.05,.05,.05);
+ const wr=M(H,new THREE.TorusGeometry(.24,.065,8,18),0x1e7a3a,0,1.58,2.22);
+ M(H,SP,0xe53935,0,1.35,2.26,.08,.06,.05);
+ M(H,new THREE.BoxGeometry(1.55,.12,.92),trimCol,0,2.38,2.48);
+ M(H,new THREE.BoxGeometry(1.62,.14,.98),0xffffff,0,2.48,2.48);
+ for(const sx of[-.66,.66])M(H,new THREE.CylinderGeometry(.06,.06,2.1,6),trimCol,sx,1.34,2.82);
+ const pLamp=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:0xffca68,blending:THREE.AdditiveBlending,depthWrite:false}));
+ pLamp.scale.setScalar(2.4);pLamp.position.set(0,2.15,2.62);H.add(pLamp);
+ // glowing paned windows (front, sides, attic gables)
+ addWindow(H,-1.58,1.92,2.12,0,.9,.9,trimCol);
+ addWindow(H,1.58,1.92,2.12,0,.9,.9,trimCol);
+ addWindow(H,2.62,1.92,0,Math.PI/2,.95,.9,trimCol);
+ addWindow(H,-2.62,1.92,0,-Math.PI/2,.95,.9,trimCol);
+ addWindow(H,2.62,4.08,0,Math.PI/2,.62,.62,trimCol);
+ addWindow(H,-2.62,4.08,0,-Math.PI/2,.62,.62,trimCol);
+ // warm light on front porch (2 closest cottages for great mobile FPS; all 5 glow via windows + sprites!)
+ if(ci<2){const hl=new THREE.PointLight(0xffc966,10,12);hl.position.set(0,2.3,3.3);H.add(hl)}
+ // brick chimney + animated rising white smoke puffs
+ const chX=ci%2?-1.45:1.45,chZ=-.68;
+ M(H,new THREE.BoxGeometry(.82,2.35,.82),0x7c3426,chX,5.05,chZ);
+ M(H,new THREE.BoxGeometry(.96,.18,.96),0x5a251b,chX,6.24,chZ);
+ M(H,new THREE.BoxGeometry(.98,.10,.98),0xffffff,chX,6.36,chZ);
+ // compute exact world position of chimney mouth for drifting smoke
+ const mouth=new THREE.Vector3(chX,6.52,chZ).applyAxisAngle(UP,ry).add(new THREE.Vector3(cx,0,cz));
+ for(let k=0;k<6;k++){
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:0xeef4ff,transparent:true,depthWrite:false}));
+  scene.add(sp);smokePuffs.push({sp,ox:mouth.x,oy:mouth.y,oz:mouth.z,ph:k/6+ci*.17,spd:.16+(ci%3)*.02});
+ }
+});
+
+// 2) Giant Glowing Christmas Ferris Wheel
+(function(){
+ const FW=new THREE.Group();FW.position.set(FERRIS.x,0,FERRIS.z);FW.rotation.y=FERRIS.ry;VG.add(FW);
+ const R=7.4,HUB_Y=11.2,N_CAB=12;
+ const goldM=W(0xffcf52,{metalness:.65,roughness:.28}),redM=W(0xc62828,{metalness:.3,roughness:.45}),darkM=W(0x2a2f3d,{metalness:.6,roughness:.4});
+ // snowy octagonal boarding deck + steps
+ const deck=new THREE.Mesh(new THREE.CylinderGeometry(4.9,5.3,.65,8),W(0x7a4a26));deck.position.y=.325;FW.add(deck);
+ const deckSnow=new THREE.Mesh(new THREE.TorusGeometry(5.05,.18,8,24),W(0xffffff));deckSnow.rotation.x=Math.PI/2;deckSnow.position.y=.65;FW.add(deckSnow);
+ for(let i=0;i<3;i++)M(FW,new THREE.BoxGeometry(2.6,.18,.5),0x8d5a2b,0,.1+i*.18,5.15-i*.42);
+ // sturdy A-frame support legs (front & back pairs meeting at hub axle)
+ for(const z of[-1.45,1.45]){
+  for(const sx of[-3.65,3.65]){
+   rod(FW,new THREE.Vector3(sx,.62,z),new THREE.Vector3(0,HUB_Y,z),.2,0xc62828);
+   M(FW,new THREE.CylinderGeometry(.32,.4,.35,10),0xffcf52,sx,.75,z);
+  }
+  rod(FW,new THREE.Vector3(-2.35,4.2,z),new THREE.Vector3(2.35,4.2,z),.11,0xffcf52);
+ }
+ // hub axle + glowing center star medallion
+ const axle=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,3.4,16),goldM);axle.rotation.x=Math.PI/2;axle.position.y=HUB_Y;FW.add(axle);
+ for(const z of[-1.78,1.78]){
+  const st=new THREE.Sprite(new THREE.SpriteMaterial({map:starT,color:0xffe478,blending:THREE.AdditiveBlending,depthWrite:false}));
+  st.scale.setScalar(2.6);st.position.set(0,HUB_Y,z);FW.add(st);
+ }
+ // rotating wheel group
+ const wheel=new THREE.Group();wheel.position.y=HUB_Y;FW.add(wheel);
+ for(const z of[-.76,.76]){
+  const outer=new THREE.Mesh(new THREE.TorusGeometry(R,.14,10,48),goldM);outer.position.z=z;wheel.add(outer);
+  const inner=new THREE.Mesh(new THREE.TorusGeometry(R*.62,.09,8,36),redM);inner.position.z=z;wheel.add(inner);
+ }
+ const cabCols=[0xe53935,0x1e88e5,0xffb300,0x43a047,0xec407a,0x8e24aa];
+ const rimLights=[],gondolas=[];
+ const rimCols=[0xffe066,0xff5252,0x69f0ae,0x40c4ff];
+ for(let i=0;i<N_CAB;i++){
+  const a=(i/N_CAB)*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
+  // front & back spokes
+  for(const z of[-.76,.76]){
+   const spk=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,R,6),goldM);
+   spk.position.set(ca*R*.5,sa*R*.5,z);spk.rotation.z=a-Math.PI/2;wheel.add(spk);
+  }
+  // rim crossbars
+  const bar=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1.65,8),darkM);
+  bar.rotation.x=Math.PI/2;bar.position.set(ca*R,sa*R,0);wheel.add(bar);
+  // twinkling rim bulbs (2 per segment = 24 lights per side)
+  for(let b=0;b<2;b++){
+   const ba=a+b*(Math.PI/N_CAB),col=rimCols[(i*2+b)%4];
+   for(const z of[-.88,.88]){
+    const ls=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:col,blending:THREE.AdditiveBlending,depthWrite:false}));
+    ls.scale.setScalar(.72);ls.position.set(Math.cos(ba)*R,Math.sin(ba)*R,z);ls.userData.idx=i*2+b;wheel.add(ls);rimLights.push(ls);
+   }
+  }
+  // hanging passenger gondola (counter-rotated each frame so it stays upright!)
+  const cab=new THREE.Group();cab.position.set(ca*R,sa*R,0);wheel.add(cab);
+  M(cab,new THREE.CylinderGeometry(.035,.035,.68,6),0xffcf52,0,-.34,0);
+  const cCol=cabCols[i%cabCols.length];
+  // cabin roof + snow dust
+  M(cab,new THREE.ConeGeometry(.74,.4,8),cCol,0,-.72,0);
+  M(cab,new THREE.ConeGeometry(.56,.2,8),0xffffff,0,-.58,0);
+  // warm glowing window cabin core + lower solid hull
+  const winBand=new THREE.Mesh(new THREE.CylinderGeometry(.56,.58,.46,8),winMat);winBand.position.y=-1.08;cab.add(winBand);
+  M(cab,new THREE.CylinderGeometry(.58,.46,.52,8),cCol,0,-1.52,0);
+  gondolas.push(cab);
+ }
+ const fwl=new THREE.PointLight(0xffcf6e,18,24);fwl.position.set(0,HUB_Y,2.5);FW.add(fwl);
+ anims.push(t=>{
+  wheel.rotation.z=t*.22;
+  gondolas.forEach((cab,i)=>{cab.rotation.z=-wheel.rotation.z+Math.sin(t*1.8+i)*.04});
+  rimLights.forEach(ls=>{ls.material.opacity=.45+.55*Math.abs(Math.sin(t*3.2-ls.userData.idx*.45))});
+ });
+})();
+
+// 3) North Pole Express Steam Train + Circular Track + Mini Station
+(function(){
+ // double steel rails at TRAIN_R
+ const railMat=W(0x9aa8bf,{metalness:.75,roughness:.3});
+ for(const dr of[-.44,.44]){
+  const rl=new THREE.Mesh(new THREE.TorusGeometry(TRAIN_R+dr,.055,8,128),railMat);
+  rl.rotation.x=Math.PI/2;rl.position.y=.14;VG.add(rl);
+ }
+ // 104 wooden sleepers in 1 InstancedMesh (1 draw call!)
+ const NS=104,tieM=new THREE.InstancedMesh(new THREE.BoxGeometry(.26,.09,1.38),W(0x5a361d),NS);
+ const dm=new THREE.Object3D();
+ for(let i=0;i<NS;i++){
+  const a=(i/NS)*Math.PI*2;
+  dm.position.set(Math.cos(a)*TRAIN_R,.045,Math.sin(a)*TRAIN_R);
+  dm.rotation.set(0,Math.PI/2-a,0);dm.updateMatrix();tieM.setMatrixAt(i,dm.matrix);
+ }
+ tieM.receiveShadow=true;VG.add(tieM);
+
+ // Cozy little North Pole Train Station shelter right inside the front-right curve of the track
+ const stn=new THREE.Group();stn.position.set(7.5,0,13.6);stn.rotation.y=Math.atan2(7.5,13.6);VG.add(stn);
+ M(stn,new THREE.BoxGeometry(3.2,.24,1.8),0x6b4222,0,.12,0);
+ for(const sx of[-1.35,1.35])for(const sz of[-.65,.65])M(stn,new THREE.CylinderGeometry(.08,.09,2.2,8),0x4e2d18,sx,1.25,sz);
+ M(stn,new THREE.BoxGeometry(3.6,.18,2.2),0x8d2b24,0,2.45,0);
+ M(stn,new THREE.BoxGeometry(3.7,.18,2.3),0xffffff,0,2.60,0);
+ M(stn,new THREE.BoxGeometry(1.9,.42,.08),0x2b180e,0,2.15,.72);
+ const stGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:0xffd370,blending:THREE.AdditiveBlending,depthWrite:false}));
+ stGlow.scale.setScalar(2.4);stGlow.position.set(0,1.95,0);stn.add(stGlow);
+
+ const trainWheels=[];
+ const wheelGeo=new THREE.CylinderGeometry(.32,.32,.1,14);
+ const wheelRimGeo=new THREE.TorusGeometry(.32,.04,6,14);
+ function addWheels(car,xs,sc=1){
+  xs.forEach(wx=>{
+   for(const wz of[-.48,.48]){
+    const wg=new THREE.Group();wg.position.set(wx,.36*sc,wz);car.add(wg);
+    const w=new THREE.Mesh(wheelGeo,W(0xc62828,{metalness:.4,roughness:.4}));w.rotation.x=Math.PI/2;w.scale.setScalar(sc);wg.add(w);
+    const r2=new THREE.Mesh(wheelRimGeo,W(0xffd54f,{metalness:.7,roughness:.3}));r2.scale.setScalar(sc);wg.add(r2);
+    const spk=M(wg,new THREE.BoxGeometry(.54*sc,.06,.12),0xffd54f,0,0,0);
+    trainWheels.push(wg);
+   }
+  });
+ }
+
+ // Car 1: Festive Red & Gold Steam Locomotive (faces local +X)
+ const loco=new THREE.Group();VG.add(loco);
+ M(loco,new THREE.BoxGeometry(2.6,.26,1.08),0x1f232c,0,.46,0);                    // chassis
+ const cow=M(loco,new THREE.ConeGeometry(.56,.68,4),0xffcf52,1.52,.38,0);cow.rotation.z=-Math.PI/2;cow.rotation.x=Math.PI/4; // cowcatcher
+ const boil=M(loco,new THREE.CylinderGeometry(.46,.46,1.58,18),0xc62828,.36,1.02,0);boil.rotation.z=Math.PI/2;
+ for(const bx of[-.25,.35,.95]){const bd=M(loco,new THREE.TorusGeometry(.47,.035,8,20),0xffcf52,bx,1.02,0);bd.rotation.y=Math.PI/2}
+ M(loco,new THREE.CylinderGeometry(.44,.44,.12,18),0x22252e,1.16,1.02,0).rotation.z=Math.PI/2; // front smokebox door
+ // brass dome + tall flared smokestack
+ M(loco,SP,0xffcf52,.12,1.46,0,.22,.22,.22);
+ M(loco,new THREE.CylinderGeometry(.18,.12,.68,12),0x22252e,.76,1.72,0);
+ M(loco,new THREE.CylinderGeometry(.24,.18,.16,12),0xffcf52,.76,2.10,0);
+ // cozy engineer's cab with glowing windows + snowy roof
+ M(loco,new THREE.BoxGeometry(1.02,1.38,1.12),0xb71c1c,-.82,1.26,0);
+ for(const wz of[-.57,.57]){const pw=new THREE.Mesh(new THREE.PlaneGeometry(.56,.46),winMat);pw.position.set(-.82,1.46,wz);if(wz<0)pw.rotation.y=Math.PI;loco.add(pw)}
+ M(loco,new THREE.BoxGeometry(1.24,.12,1.26),0x22252e,-.82,1.98,0);
+ M(loco,new THREE.BoxGeometry(1.26,.14,1.28),0xffffff,-.82,2.08,0);
+ // headlight + warm moving headlamp glow & beam light
+ const hLamp=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.14,12),winMat);hLamp.rotation.z=Math.PI/2;hLamp.position.set(1.25,1.18,0);loco.add(hLamp);
+ const hGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:0xffe484,blending:THREE.AdditiveBlending,depthWrite:false}));
+ hGlow.scale.setScalar(2.4);hGlow.position.set(1.45,1.18,0);loco.add(hGlow);
+ const trainLight=new THREE.PointLight(0xffe082,12,12);trainLight.position.set(2.3,1.2,0);loco.add(trainLight);
+ addWheels(loco,[-.85,-.15,.72],1.05);
+
+ // Car 2: Festive Green Coal & Present Tender
+ const tender=new THREE.Group();VG.add(tender);
+ M(tender,new THREE.BoxGeometry(1.8,.24,1.02),0x1f232c,0,.44,0);
+ M(tender,new THREE.BoxGeometry(1.68,.78,.98),0x1b6b34,0,.92,0);
+ M(tender,new THREE.BoxGeometry(1.74,.08,1.04),0xffcf52,0,1.32,0);
+ M(tender,SP,0x1a1c22,-.1,1.36,0,.62,.28,.38);                                   // coal pile
+ M(tender,new THREE.BoxGeometry(.42,.42,.42),0xe53935,.42,1.52,.12);M(tender,new THREE.BoxGeometry(.44,.08,.44),0xffcf52,.42,1.54,.12);
+ addWheels(tender,[-.52,.52],.85);
+
+ // Car 3: Lit Christmas Passenger Coach
+ const coach=new THREE.Group();VG.add(coach);
+ M(coach,new THREE.BoxGeometry(2.5,.24,1.06),0x1f232c,0,.44,0);
+ M(coach,new THREE.BoxGeometry(2.36,1.18,1.02),0xc62828,0,1.12,0);
+ M(coach,new THREE.BoxGeometry(2.40,.10,1.06),0xffcf52,0,1.14,0);
+ M(coach,new THREE.BoxGeometry(2.52,.12,1.16),0x1b6b34,0,1.74,0);
+ M(coach,new THREE.BoxGeometry(2.54,.16,1.18),0xffffff,0,1.86,0);
+ for(const wx of[-.72,0,.72])for(const wz of[-.52,.52]){
+  const pw=new THREE.Mesh(new THREE.PlaneGeometry(.46,.42),winMat);pw.position.set(wx,1.32,wz);if(wz<0)pw.rotation.y=Math.PI;coach.add(pw);
+ }
+ addWheels(coach,[-.78,.78],.85);
+
+ // Car 4: Gift & Mini Christmas Tree Flatcar
+ const giftCar=new THREE.Group();VG.add(giftCar);
+ M(giftCar,new THREE.BoxGeometry(2.4,.24,1.06),0x5a361d,0,.44,0);
+ for(const wz of[-.5,.5])M(giftCar,new THREE.BoxGeometry(2.35,.26,.08),0xb71c1c,0,.68,wz);
+ // colorful gifts riding on flatcar
+ [[.65,.88,.18,.52,0x1e88e5],[.52,.84,-.26,.44,0xf9a825],[.05,.92,0,.58,0xe53935],[.08,1.38,0,.36,0x8e24aa]].forEach(([x,y,z,s,col])=>{
+  M(giftCar,new THREE.BoxGeometry(s,s,s),col,x,y,z);
+  M(giftCar,new THREE.BoxGeometry(s*1.04,s*.16,s*1.04),0xffd54f,x,y,z);
+ });
+ // miniature Christmas tree with yellow star on rear of flatcar
+ const mt=new THREE.Group();mt.position.set(-.68,.56,0);giftCar.add(mt);
+ M(mt,new THREE.CylinderGeometry(.08,.1,.3,6),0x5d3a1a,0,.15,0);
+ for(let i=0;i<3;i++)M(mt,new THREE.ConeGeometry(.48-i*.12,.58,10),0x1e7a3a,0,.5+i*.32,0);
+ const mts=new THREE.Sprite(new THREE.SpriteMaterial({map:starT,color:0xffe066,blending:THREE.AdditiveBlending,depthWrite:false}));
+ mts.scale.setScalar(.42);mts.position.y=1.42;mt.add(mts);
+ addWheels(giftCar,[-.75,.75],.85);
+
+ // Train smokestack steam puffs pool
+ const steam=[];
+ for(let i=0;i<16;i++){
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:0xffffff,transparent:true,depthWrite:false}));
+  sp.userData={l:0,vx:0,vy:0,vz:0};scene.add(sp);steam.push(sp);
+ }
+ const cars=[{g:loco,off:0},{g:tender,off:2.55/TRAIN_R},{g:coach,off:5.15/TRAIN_R},{g:giftCar,off:8.05/TRAIN_R}];
+ let steamIdx=0,lastSteam=0;
+ anims.push(t=>{
+  const baseA=1.1-t*.135; // clockwise so in front of tree train glides left -> right!
+  cars.forEach(({g,off})=>{
+   const a=baseA+off;
+   g.position.set(Math.cos(a)*TRAIN_R,0,Math.sin(a)*TRAIN_R);
+   g.rotation.y=Math.PI/2-a;
+  });
+  trainWheels.forEach(w=>{w.rotation.z=-t*4.2});
+  // puff steam from locomotive smokestack
+  if(t-lastSteam>.11){
+   lastSteam=t;
+   const a=baseA,ca=Math.cos(a),sa=Math.sin(a),ry=Math.PI/2-a;
+   const sp=steam[steamIdx++%steam.length];
+   sp.position.set(ca*TRAIN_R+Math.cos(ry)*.76,2.24,sa*TRAIN_R-Math.sin(ry)*.76);
+   sp.userData={l:1,vx:(Math.random()-.5)*.012,vy:.024+Math.random()*.012,vz:(Math.random()-.5)*.012};
+  }
+  steam.forEach(sp=>{
+   if(sp.userData.l>0){
+    sp.position.x+=sp.userData.vx;sp.position.y+=sp.userData.vy;sp.position.z+=sp.userData.vz;
+    sp.userData.l*=.965;sp.material.opacity=sp.userData.l*.62;sp.scale.setScalar(.32+(1-sp.userData.l)*1.65);
+   }else sp.material.opacity=0;
+  });
+  // cottage chimney smoke animation
+  smokePuffs.forEach(p=>{
+   const u=(t*p.spd+p.ph)%1;
+   p.sp.position.set(p.ox+Math.sin(u*5+p.ph*6)*.45+u*.8,p.oy+u*4.2,p.oz+Math.cos(u*4+p.ph*5)*.35);
+   p.sp.material.opacity=Math.sin(u*Math.PI)*.42;
+   p.sp.scale.setScalar(.45+u*1.75);
+  });
+ });
+})();
+
+VG.traverse(o=>{if(o.isMesh&&o.material!==winMat){o.castShadow=true;o.receiveShadow=true}});
+})();
+// ===== Cozy Mini Winter Garden (inside train loop) & Lively Walking Chibi NPCs =====
+(function(){
+// 1) Fenced Christmas Garden inside the front empty space of the train ring
+const GD=new THREE.Group();GD.position.set(GARDEN.x,0,GARDEN.z);scene.add(GD);
+const gw=5.8,gd=3.0,hw=gw/2,hd=gd/2;
+// snowy cobble stepping path through the garden
+for(let i=0;i<6;i++){
+ const st=M(GD,new THREE.CylinderGeometry(.26,.3,.07,8),0xb8c4d9,-2.0+i*.8,.035,0);st.rotation.y=i*.7;
+}
+// 2 raised dark-wood garden beds (front & back of stepping path)
+for(const bz of[-.88,.88]){
+ M(GD,new THREE.BoxGeometry(4.6,.34,.92),0x6b4020,-.2,.17,bz);
+ M(GD,new THREE.BoxGeometry(4.36,.28,.72),0x3b2414,-.2,.22,bz); // rich soil
+ // tiny snow frosting along bed rims
+ M(GD,new THREE.BoxGeometry(4.66,.06,.12),0xffffff,-.2,.35,bz-.42);
+ M(GD,new THREE.BoxGeometry(4.66,.06,.12),0xffffff,-.2,.35,bz+.42);
+ // alternating baby pine saplings, winter berry holly bushes, and red poinsettia flowers!
+ for(let k=0;k<7;k++){
+  const px=-2.15+k*.65;
+  if(k%3===0){
+   // baby growing pine sapling
+   M(GD,new THREE.CylinderGeometry(.04,.06,.24,6),0x5d3a1a,px,.44,bz);
+   M(GD,new THREE.ConeGeometry(.26,.46,8),0x1d7a3e,px,.72,bz);
+   M(GD,new THREE.ConeGeometry(.18,.34,8),0x25964c,px,.98,bz);
+   M(GD,new THREE.ConeGeometry(.11,.16,8),0xffffff,px,1.12,bz);
+  }else if(k%3===1){
+   // holly berry bush with glossy red berries
+   M(GD,SP,0x196934,px,.52,bz,.26,.22,.26);
+   M(GD,SP,0xffffff,px,.68,bz,.16,.07,.16);
+   for(let b=0;b<5;b++){const ba=b*1.25;M(GD,SP,0xff1744,px+Math.cos(ba)*.22,.56+(b%2)*.07,bz+Math.sin(ba)*.22,.042,.042,.042)}
+  }else{
+   // blooming red Christmas poinsettia cluster!
+   M(GD,SP,0x1b6e35,px,.44,bz,.24,.12,.24);
+   for(let p=0;p<6;p++){
+    const pa=(p/6)*Math.PI*2;
+    const pet=M(GD,SP,0xe53935,px+Math.cos(pa)*.13,.54,bz+Math.sin(pa)*.13,.11,.025,.055);
+    pet.rotation.y=-pa;
+   }
+   M(GD,SP,0xffd54f,px,.56,bz,.045,.045,.045);
+  }
+ }
+}
+// white picket fence around perimeter (leaving east entrance open at x=+hw)
+const fenceC=0xf2f5fb;
+for(let x=-hw;x<=hw+.01;x+=.58){
+ for(const z of[-hd,hd]){M(GD,new THREE.BoxGeometry(.09,.78,.06),fenceC,x,.39,z)}
+}
+for(let z=-hd;z<=hd+.01;z+=.5){
+ M(GD,new THREE.BoxGeometry(.06,.78,.09),fenceC,-hw,.39,z);
+ if(Math.abs(z)>.72)M(GD,new THREE.BoxGeometry(.06,.78,.09),fenceC,hw,.39,z);
+}
+for(const z of[-hd,hd]){M(GD,new THREE.BoxGeometry(gw,.07,.07),fenceC,0,.58,z);M(GD,new THREE.BoxGeometry(gw,.07,.07),fenceC,0,.26,z)}
+M(GD,new THREE.BoxGeometry(.07,.07,gd),fenceC,-hw,.58,0);M(GD,new THREE.BoxGeometry(.07,.07,gd),fenceC,-hw,.26,0);
+// cute glowing entrance archway draped with pine garland & fairy lights at x=+hw
+for(const sz of[-.76,.76])M(GD,new THREE.CylinderGeometry(.065,.075,2.1,8),0x6b4020,hw,1.05,sz);
+const arch=M(GD,new THREE.TorusGeometry(.76,.09,8,18,Math.PI),0x1c7538,hw,2.05,0);arch.rotation.y=Math.PI/2;
+for(let i=0;i<7;i++){
+ const a=(i/6)*Math.PI;
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:[0xffe066,0xff5252,0x80d8ff][i%3],blending:THREE.AdditiveBlending,depthWrite:false}));
+ sp.scale.setScalar(.36);sp.position.set(hw,2.05+Math.sin(a)*.78,Math.cos(a)*.78);GD.add(sp);
+}
+// 4 corner fence post fairy lanterns + cute red watering can beside bed
+for(const cx of[-hw,hw])for(const cz of[-hd,hd]){
+ M(GD,new THREE.BoxGeometry(.14,.92,.14),0x6b4020,cx,.46,cz);
+ const lg=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:0xffd56b,blending:THREE.AdditiveBlending,depthWrite:false}));
+ lg.scale.setScalar(.9);lg.position.set(cx,1.02,cz);GD.add(lg);
+}
+M(GD,new THREE.CylinderGeometry(.13,.15,.26,10),0xd32f2f,2.3,.13,.9);
+const spout=M(GD,new THREE.CylinderGeometry(.025,.04,.28,6),0xd32f2f,2.12,.22,.9);spout.rotation.z=.9;
+GD.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+
+// 2) Lively Walking Chibi NPC Villagers (3 Couples + 8 Solo Strollers = 14 animated NPCs!)
+function makeNpcFaceTex(isGirl){
+ const cv=document.createElement('canvas');cv.width=512;cv.height=256;const g=cv.getContext('2d');
+ g.fillStyle='#ffe2c8';g.fillRect(0,0,512,256);
+ const cx=256,cy=134;
+ for(const s of[-1,1]){
+  const bx=cx+s*36,by=cy+16;
+  const bg=g.createRadialGradient(bx,by,2,bx,by,18);bg.addColorStop(0,'rgba(255,115,130,.58)');bg.addColorStop(1,'rgba(255,115,130,0)');
+  g.fillStyle=bg;g.beginPath();g.ellipse(bx,by,18,11,0,0,Math.PI*2);g.fill();
+  const ex=cx+s*23,ey=cy-2;
+  g.fillStyle='#ffffff';g.beginPath();g.ellipse(ex,ey,12,14,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#4a200d';g.beginPath();g.ellipse(ex-s,ey+1,9.5,11.5,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#ffffff';g.beginPath();g.arc(ex-s-3,ey-4,3.5,0,Math.PI*2);g.fill();
+  g.strokeStyle='#3b1a0c';g.lineWidth=isGirl?3.8:3.2;g.lineCap='round';
+  g.beginPath();g.arc(ex,ey+2,13,Math.PI*1.12,Math.PI*1.88);g.stroke();
+ }
+ g.strokeStyle='#9c4a3b';g.lineWidth=2.6;g.lineCap='round';
+ g.beginPath();g.arc(cx,cy+15,9.5,Math.PI*.18,Math.PI*.82);g.stroke();
+ const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+const npcFaceM=[new THREE.MeshStandardMaterial({map:makeNpcFaceTex(false),roughness:.55}),new THREE.MeshStandardMaterial({map:makeNpcFaceTex(true),roughness:.55})];
+const npcSkinM=W(0xffe0c4,{roughness:.55});
+
+function makeChibiNpc(cfg){
+ // faces local +X
+ const N=new THREE.Group();
+ const coatM=W(cfg.coat,{roughness:.8}),pantM=W(cfg.pants,{roughness:.85}),hatM=W(cfg.hat,{roughness:.85}),hairM=W(cfg.hair,{roughness:.8});
+ // legs (pivoted at hip y=.52)
+ const legs=[];
+ for(const z of[-.11,.11]){
+  const lg=new THREE.Group();lg.position.set(0,.52,z);N.add(lg);
+  const ln=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.28,6,10),pantM);ln.position.y=-.22;lg.add(ln);
+  const bt=new THREE.Mesh(SP,W(0x28242c));bt.scale.set(.12,.065,.08);bt.position.set(.04,-.46,0);lg.add(bt);
+  legs.push(lg);
+ }
+ // winter coat body + fluffy white bottom hem + cozy scarf
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(.16,.28,.56,14),coatM);body.position.y=.78;N.add(body);
+ const hem=new THREE.Mesh(new THREE.TorusGeometry(.27,.045,6,14),W(0xffffff));hem.rotation.x=Math.PI/2;hem.position.y=.52;N.add(hem);
+ const scf=new THREE.Mesh(new THREE.TorusGeometry(.16,.055,6,14),W(cfg.scarf));scf.rotation.x=Math.PI/2;scf.position.y=1.06;N.add(scf);
+ // arms (pivoted at shoulder y=1.0)
+ const arms=[];
+ for(const z of[-.24,.24]){
+  const ag=new THREE.Group();ag.position.set(0,1.0,z);N.add(ag);
+  const sl=new THREE.Mesh(new THREE.CapsuleGeometry(.058,.24,6,10),coatM);sl.position.y=-.16;ag.add(sl);
+  const hd=new THREE.Mesh(SP,W(cfg.scarf));hd.scale.setScalar(.065);hd.position.y=-.34;ag.add(hd);
+  arms.push(ag);
+ }
+ // optional cute prop in right hand (warm lantern or mini gift)
+ if(cfg.prop==='lantern'){
+  const lBox=new THREE.Mesh(new THREE.BoxGeometry(.14,.18,.14),new THREE.MeshBasicMaterial({color:0xffe28a}));
+  lBox.position.set(.12,-.42,0);arms[1].add(lBox);
+  const lg=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:0xffca68,blending:THREE.AdditiveBlending,depthWrite:false}));
+  lg.scale.setScalar(.95);lg.position.set(.12,-.42,0);arms[1].add(lg);
+ }else if(cfg.prop==='gift'){
+  const gb=new THREE.Mesh(new THREE.BoxGeometry(.22,.22,.22),W(0xe53935));gb.position.set(.12,-.36,0);arms[1].add(gb);
+  const gr=new THREE.Mesh(new THREE.BoxGeometry(.23,.05,.23),W(0xffd54f));gr.position.set(.12,-.36,0);arms[1].add(gr);
+ }
+ // chibi head + hair + winter hat/beanie
+ const hd=new THREE.Mesh(new THREE.SphereGeometry(.32,20,16),npcFaceM[cfg.girl?1:0]);
+ hd.position.y=1.38;N.add(hd);
+ const hr=new THREE.Mesh(SP,hairM);hr.scale.set(.34,.32,.35);hr.position.set(-.05,1.42,0);N.add(hr);
+ if(cfg.girl){
+  const tail=new THREE.Mesh(SP,hairM);tail.scale.set(.18,.26,.22);tail.position.set(-.28,1.15,0);N.add(tail);
+ }
+ if(cfg.santaHat){
+  const sh=new THREE.Mesh(new THREE.ConeGeometry(.26,.46,12),W(0xd32f2f));sh.position.set(-.05,1.82,0);sh.rotation.z=.32;N.add(sh);
+  const br=new THREE.Mesh(new THREE.TorusGeometry(.26,.065,6,14),W(0xffffff));br.rotation.x=Math.PI/2;br.position.set(-.01,1.62,0);N.add(br);
+  const pm=new THREE.Mesh(SP,W(0xffffff));pm.scale.setScalar(.075);pm.position.set(-.21,2.02,0);N.add(pm);
+ }else{
+  const bn=new THREE.Mesh(new THREE.SphereGeometry(.32,14,10,0,Math.PI*2,0,Math.PI*.55),hatM);bn.position.set(-.02,1.46,0);bn.rotation.z=.15;N.add(bn);
+  const br=new THREE.Mesh(new THREE.TorusGeometry(.29,.055,6,14),W(0xffffff));br.rotation.x=Math.PI/2;br.position.set(-.02,1.60,0);N.add(br);
+  const pm=new THREE.Mesh(SP,W(0xffffff));pm.scale.setScalar(.08);pm.position.set(-.08,1.82,0);N.add(pm);
+ }
+ N.scale.setScalar(cfg.scale||.92);
+ N.traverse(o=>{if(o.isMesh&&!(o.material instanceof THREE.MeshBasicMaterial)){o.castShadow=true;o.receiveShadow=true}});
+ N.userData={legs,arms};
+ return N;
+}
+
+const npcWalkers=[];
+function addSoloWalker(cfg,pts,speed,phase){
+ const n=makeChibiNpc(cfg);scene.add(n);
+ const curve=new THREE.CatmullRomCurve3(pts.map(([x,z])=>new THREE.Vector3(x,0,z)),true,'catmullrom',.5);
+ npcWalkers.push({g:n,members:[n],curve,speed,phase,stepRate:speed*110});
+}
+function addCoupleWalker(cfg1,cfg2,pts,speed,phase){
+ const grp=new THREE.Group();scene.add(grp);
+ const a=makeChibiNpc(cfg1),b=makeChibiNpc(cfg2);
+ a.position.z=-.27;b.position.z=.27;
+ // angle inner arms gently toward each other to hold hands!
+ a.userData.arms[1].rotation.x=-.42;b.userData.arms[0].rotation.x=.42;
+ grp.add(a,b);
+ const curve=new THREE.CatmullRomCurve3(pts.map(([x,z])=>new THREE.Vector3(x,0,z)),true,'catmullrom',.5);
+ npcWalkers.push({g:grp,members:[a,b],couple:true,curve,speed,phase,stepRate:speed*110});
+}
+
+// A) Garden & Station Visitors (strolling right around our new winter garden!)
+const gardenLoop=[[-4.7,11.6],[3.1,11.6],[4.0,13.6],[3.0,15.5],[-4.4,15.4],[-5.1,13.5]];
+addSoloWalker({coat:0xe53935,pants:0x2b3a55,hat:0x1e88e5,scarf:0xffd54f,hair:0x3b2314,girl:false,prop:'lantern'},gardenLoop,.048,0);
+addSoloWalker({coat:0xf06292,pants:0x4a3b5c,hat:0xf48fb1,scarf:0xffffff,hair:0x5a321a,girl:true,prop:'gift'},gardenLoop,-.042,.48);
+addCoupleWalker(
+ {coat:0x1e88e5,pants:0x25324a,hat:0x1565c0,scarf:0xff5252,hair:0x22160f,girl:false,santaHat:true},
+ {coat:0xffb74d,pants:0x5d4037,hat:0xe53935,scarf:0xffffff,hair:0x6d3b1e,girl:true},
+ gardenLoop,.035,.75
+);
+
+// B) North Promenade behind Big Christmas Tree (in front of fairy-light fence)
+const northLoop=[[-6.8,-7.3],[6.8,-7.3],[7.2,-5.8],[-6.8,-5.8]];
+addCoupleWalker(
+ {coat:0x2e7d32,pants:0x263238,hat:0xd32f2f,scarf:0xffd54f,hair:0x2a1810,girl:false},
+ {coat:0xec407a,pants:0x37474f,hat:0xff80ab,scarf:0xfff59d,hair:0x4e2a16,girl:true,santaHat:true},
+ northLoop,.036,.15
+);
+addSoloWalker({coat:0x7e57c2,pants:0x263238,hat:0xab47bc,scarf:0x80d8ff,hair:0x331c10,girl:true,prop:'lantern'},northLoop,-.045,.62);
+
+// C) Right Plaza Loop (between Big Tree, Snowman, and Tents)
+const rightLoop=[[5.3,2.2],[8.8,2.2],[9.2,-4.6],[6.0,-4.8]];
+addSoloWalker({coat:0x00897b,pants:0x263238,hat:0xffca28,scarf:0xff5252,hair:0x2c1b10,girl:false,santaHat:true,prop:'gift'},rightLoop,.052,.1);
+addSoloWalker({coat:0xff7043,pants:0x3e2723,hat:0x42a5f5,scarf:0xffffff,hair:0x5c3318,girl:true,scale:.82},rightLoop,-.058,.55);
+
+// D) Left-Back Meadow Loop (behind Phúc & Yến, near Snowman & Purple Tent)
+const leftLoop=[[-8.6,-1.0],[-5.8,-4.7],[-9.8,-5.2],[-10.4,-1.2]];
+addSoloWalker({coat:0x5c6bc0,pants:0x1f2a44,hat:0xef5350,scarf:0xffeb3b,hair:0x261710,girl:false,prop:'lantern'},leftLoop,.055,.3);
+
+// E) Outer Village Ring Road (r=19.5..20.2 strolling past all 5 cottages & giant Ferris wheel!)
+const ringPts=(rad,n=24)=>Array.from({length:n},(_,i)=>{const a=(i/n)*Math.PI*2;return [Math.cos(a)*rad,Math.sin(a)*rad]});
+const outerRing1=ringPts(19.3),outerRing2=ringPts(20.1);
+addCoupleWalker(
+ {coat:0xb71c1c,pants:0x1c2536,hat:0xffd54f,scarf:0xffffff,hair:0x24150e,girl:false},
+ {coat:0x26a69a,pants:0x2e3b4e,hat:0xff8a80,scarf:0xffe082,hair:0x66361b,girl:true,santaHat:true},
+ outerRing1,.015,.08
+);
+addSoloWalker({coat:0x42a5f5,pants:0x263238,hat:0xe53935,scarf:0xfff176,hair:0x3b2214,girl:false,prop:'lantern'},outerRing2,-.018,.32);
+addSoloWalker({coat:0xab47bc,pants:0x2b2538,hat:0xffca28,scarf:0xffffff,hair:0x5c2e16,girl:true,prop:'gift'},outerRing1,.017,.58);
+addSoloWalker({coat:0xef6c00,pants:0x2e2925,hat:0x2e7d32,scarf:0xffe082,hair:0x21140d,girl:false,santaHat:true,prop:'lantern'},outerRing2,-.016,.82);
+
+// Animate all walking chibi NPCs smoothly along their splines!
+const _p=new THREE.Vector3(),_tan=new THREE.Vector3();
+anims.push(t=>{
+ npcWalkers.forEach((w,wi)=>{
+  const dir=w.speed>=0?1:-1;
+  const u=(((t*w.speed+w.phase)%1)+1)%1;
+  w.curve.getPointAt(u,_p);w.curve.getTangentAt(u,_tan);
+  if(dir<0)_tan.negate();
+  const walkPh=t*Math.max(4.5,Math.min(7.5,Math.abs(w.stepRate)))+wi*1.7;
+  w.g.position.set(_p.x,Math.abs(Math.sin(walkPh))*.065,_p.z);
+  w.g.rotation.y=Math.atan2(-_tan.z,_tan.x);
+  const sw=Math.sin(walkPh);
+  w.members.forEach((m,mi)=>{
+   const s=mi?-sw:sw;
+   m.userData.legs[0].rotation.z=s*.52;m.userData.legs[1].rotation.z=-s*.52;
+   if(w.couple){
+    if(mi===0)m.userData.arms[0].rotation.z=-s*.38;
+    else m.userData.arms[1].rotation.z=s*.38;
+   }else{
+    m.userData.arms[0].rotation.z=-s*.4;m.userData.arms[1].rotation.z=s*.35;
+   }
+  });
+ });
 });
 })();
 // Interaction
